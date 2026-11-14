@@ -3,7 +3,7 @@
 import { ResendConfirmation } from "../login/ResendConfirmation";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { signup } from "@/app/actions/auth";
 import { FieldError, INPUT, LABEL, PRIMARY_BTN } from "../AuthShell";
 
@@ -37,7 +37,16 @@ export function SignupForm({ next }: { next: string }) {
     );
   }
   return (
-    <form action={action} className="flex flex-col gap-space-md" noValidate>
+    <form
+      className="flex flex-col gap-space-md"
+      noValidate
+      // submit via onSubmit (not `action`) so React doesn't clear what they typed when a field needs fixing
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       <input name="next" type="hidden" value={role === "SITTER" && next === "/" ? "/become-a-sitter" : next} />
       <input name="role" type="hidden" value={role} />
       <div className="grid grid-cols-2 gap-space-sm">
@@ -75,6 +84,15 @@ export function SignupForm({ next }: { next: string }) {
         <span className={LABEL}>{t("fields.email")}</span>
         <input autoComplete="email" className={INPUT} name="email" placeholder={t("fields.emailPlaceholder")} type="email" />
         <FieldError messages={state?.fieldErrors?.email} />
+      </label>
+      <label className="flex flex-col gap-space-xs">
+        <span className={LABEL}>{t("fields.phone")}</span>
+        <input autoComplete="tel" className={INPUT} inputMode="tel" maxLength={25} name="phone" placeholder={t("fields.phonePlaceholder")} required type="tel" />
+        {state?.fieldErrors?.phone ? (
+          <FieldError messages={state.fieldErrors.phone} />
+        ) : (
+          <span className="font-body-sm text-body-sm text-on-surface-variant">{t("fields.phoneHint")}</span>
+        )}
       </label>
       <label className="flex flex-col gap-space-xs">
         <span className={LABEL}>{t("fields.password")}</span>

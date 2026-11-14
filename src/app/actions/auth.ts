@@ -12,6 +12,7 @@ import { REF_COOKIE, findReferrer, generateReferralCode } from "@/lib/referrals"
 import { redirect } from "next/navigation";
 import { localizedPath } from "@/i18n/server";
 import { getLocale, getTranslations } from "next-intl/server";
+import { isValidNaPhone, normalizeNaPhone } from "@/lib/phone";
 
 type T = Awaited<ReturnType<typeof getTranslations<"auth.errors">>>;
 
@@ -31,6 +32,12 @@ const SignupSchema = (t: T) =>
     firstName: z.string().trim().min(1, t("firstName")),
     lastName: z.string().trim().min(1, t("lastName")),
     email: emailField(t),
+    // required at sign-up: sitters and pet parents need to reach each other during a booking
+    phone: z
+      .string()
+      .trim()
+      .refine((v) => isValidNaPhone(v), t("phone"))
+      .transform((v) => normalizeNaPhone(v)!),
     password: z.string().min(8, t("passwordMin")),
     role: z.enum(["OWNER", "SITTER"]).default("OWNER"),
   });
@@ -39,7 +46,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   const t = await getTranslations("auth.errors");
   const parsed = SignupSchema(t).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
-  const { email, password, firstName, lastName, role } = parsed.data;
+  const { email, password, firstName, lastName, phone, role } = parsed.data;
   const next = safeNext(formData.get("next"));
 
   if (await db.user.findUnique({ where: { email } })) {
@@ -68,7 +75,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   const referredById = referrer && referrer.id !== data.user.id ? referrer.id : null;
   // Optional manual vetting of new pet parents (sitters are vetted through their application instead).
   const approvalStatus = role === "OWNER" && (await getPlatformSettings()).requireOwnerApproval ? "PENDING" : "APPROVED";
-  await db.user.create({ data: { id: data.user.id, email, firstName, lastName, role, approvalStatus, locale: await getLocale(), referralCode: await generateReferralCode(), referredById } });
+  await db.user.create({ data: { id: data.user.id, email, firstName, lastName, phone, role, approvalStatus, locale: await getLocale(), referralCode: await generateReferralCode(), referredById } });
   if (jar.has(REF_COOKIE)) jar.delete(REF_COOKIE);
   emit({ type: "user.signedUp", userId: data.user.id });
 
