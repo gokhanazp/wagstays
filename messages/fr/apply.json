@@ -38,7 +38,7 @@
         "text": "Notre équipe de sécurité vérifie vos renseignements en moins de 12 heures."
       },
       "meet": {
-        "title": "Rencontre préalable de 15 minutes par téléphone",
+        "title": "Rencontre préalable de 5 minutes par téléphone",
         "text": "Nous discutons de votre amour des animaux et de votre façon de gérer les urgences."
       },
       "live": {
@@ -393,7 +393,7 @@
       "docs": "{count}/2 documents téléversés"
     },
     "step2": {
-      "title": "2. Rencontre préalable de 15 minutes",
+      "title": "2. Rencontre préalable de 5 minutes",
       "text": "Discutez brièvement par téléphone (ou en personne, si vous préférez) avec notre coordonnatrice de la communauté WagStays et posez-lui toutes vos questions."
     },
     "step3": {
@@ -427,7 +427,7 @@
       "title": "Que faire en attendant?",
       "text": "Améliorez le score de votre profil avec ces mini-tâches avant votre rencontre préalable",
       "academy": {
-        "duration": "15 min",
+        "duration": "5 min",
         "points": "+100 points de profil",
         "title": "Wag Academy: notions de comportement et guide de premiers soins",
         "text": "Un court guide écrit sur la tension de la laisse, le premier contact avec les chiens timides et la gestion des urgences.",
@@ -456,7 +456,7 @@
     "dock": {
       "back": "Retour à l'accueil",
       "booked": "Rencontre préalable: {label}",
-      "next": "Prochaine étape: choisissez votre rencontre préalable de 15 min",
+      "next": "Prochaine étape: choisissez votre rencontre préalable de 5 min",
       "view": "Voir ma rencontre préalable",
       "pick": "Choisir l'heure de ma rencontre"
     }

@@ -38,7 +38,7 @@
         "text": "Our safety team verifies your details within 12 hours."
       },
       "meet": {
-        "title": "15-Minute Meet & Greet by Phone",
+        "title": "5-Minute Meet & Greet by Phone",
         "text": "We chat about your love for animals and how you'd handle emergencies."
       },
       "live": {
@@ -393,7 +393,7 @@
       "docs": "{count}/2 documents uploaded"
     },
     "step2": {
-      "title": "2. 15-Minute Meet & Greet",
+      "title": "2. 5-Minute Meet & Greet",
       "text": "Have a short, friendly chat with our WagStays community coordinator by phone (or in person, if you prefer) and ask anything you're curious about."
     },
     "step3": {
@@ -427,7 +427,7 @@
       "title": "What Can You Do While You Wait?",
       "text": "Boost your profile score with these mini tasks before your Meet & Greet",
       "academy": {
-        "duration": "15 min",
+        "duration": "5 min",
         "points": "+100 profile points",
         "title": "Wag Academy: Behaviour Basics & First Aid Guide",
         "text": "A short written guide to managing leash tension, first contact with shy dogs and handling emergencies.",
@@ -456,7 +456,7 @@
     "dock": {
       "back": "Back to Home",
       "booked": "Meet & Greet: {label}",
-      "next": "Next up: pick your 15-min Meet & Greet",
+      "next": "Next up: pick your 5-min Meet & Greet",
       "view": "View My Meet & Greet",
       "pick": "Pick My Meet & Greet Time"
     }

@@ -129,7 +129,7 @@ export function SitterResultCard({ sitter }: { sitter: SitterCard }) {
               )}
             </div>
           )}
-          <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2 mt-1">{sitter.bio}</p>
+          <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2 mt-1 [overflow-wrap:anywhere]">{sitter.bio}</p>
           {/* Badges and Traits */}
           {sitter.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-space-xs">

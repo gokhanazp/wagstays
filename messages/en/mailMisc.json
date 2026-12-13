@@ -46,7 +46,7 @@
       "preheader": "Your tracking code is {code}.",
       "title": "We received your application",
       "intro": "Thanks for applying to sit with WagStays! Our team is now reviewing your application.",
-      "next": "Next step: book your 15-minute Meet & Greet call with our team from your status page.",
+      "next": "Next step: book your 5-minute Meet & Greet call with our team from your status page.",
       "note": "Keep your tracking code handy: you'll need it to check your status."
     },
     "meetGreet": {
@@ -55,7 +55,7 @@
       "preheader": "See you on {when}.",
       "title": "Your Meet & Greet is booked",
       "titleChanged": "Your Meet & Greet has a new time",
-      "intro": "It's a 15-minute phone call with our team to get to know you and answer your questions.",
+      "intro": "It's a 5-minute phone call with our team to get to know you and answer your questions.",
       "link": "We'll call you at the phone number on your application at the time you chose.",
       "date": "Date",
       "time": "Time",

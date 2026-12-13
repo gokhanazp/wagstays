@@ -11,6 +11,8 @@
   }
   body {
     overscroll-behavior: none;
+    /* long unbroken user text (bios, messages, reviews) wraps instead of overflowing */
+    overflow-wrap: break-word;
   }
   main > :first-child {
     margin-top: 0 !important;

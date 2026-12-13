@@ -46,7 +46,7 @@
       "preheader": "Votre code de suivi est {code}.",
       "title": "Nous avons bien reçu votre candidature",
       "intro": "Merci d'avoir posé votre candidature comme gardien chez WagStays! Notre équipe l'examine en ce moment.",
-      "next": "Prochaine étape : réservez votre appel de rencontre préalable de 15 minutes avec notre équipe à partir de votre page de suivi.",
+      "next": "Prochaine étape : réservez votre appel de rencontre préalable de 5 minutes avec notre équipe à partir de votre page de suivi.",
       "note": "Gardez votre code de suivi à portée de main: vous en aurez besoin pour suivre votre candidature."
     },
     "meetGreet": {
@@ -55,7 +55,7 @@
       "preheader": "À bientôt, le {when}.",
       "title": "Votre rencontre préalable est réservée",
       "titleChanged": "Votre rencontre préalable a une nouvelle heure",
-      "intro": "Il s'agit d'un appel téléphonique de 15 minutes avec notre équipe pour faire connaissance et répondre à vos questions.",
+      "intro": "Il s'agit d'un appel téléphonique de 5 minutes avec notre équipe pour faire connaissance et répondre à vos questions.",
       "link": "Nous vous appellerons au numéro indiqué dans votre candidature à l'heure choisie.",
       "date": "Date",
       "time": "Heure",

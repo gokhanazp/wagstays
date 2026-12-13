@@ -331,7 +331,7 @@ export default async function SitterProfilePage({ params }: Props) {
               ≥1280px: 8/4 grid, the widget sits at the top of the right column (not sticky: it can be taller than
               short laptop screens). Below: one column, widget as its own card between the header and the tabs. */}
           <div className="flex flex-col gap-space-lg md:gap-space-xl xl:grid xl:grid-cols-12 xl:grid-rows-[auto_1fr] xl:gap-x-space-xl items-start">
-            <div className="w-full min-w-0 flex flex-col gap-space-lg xl:col-span-8 xl:row-start-1">
+            <div className="w-full min-w-0 [overflow-wrap:anywhere] flex flex-col gap-space-lg xl:col-span-8 xl:row-start-1">
               {/* Identity hero */}
               <div className="w-full bg-surface-container-lowest p-space-md sm:p-space-xl rounded-3xl shadow-sm flex flex-col md:flex-row gap-space-lg items-start md:items-center justify-between relative overflow-hidden">
                 <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary/5 blur-2xl pointer-events-none" />
@@ -497,7 +497,7 @@ export default async function SitterProfilePage({ params }: Props) {
             </section>
 
             {/* Tabbed profile */}
-            <div className="w-full min-w-0 xl:col-span-8 xl:row-start-2">
+            <div className="w-full min-w-0 [overflow-wrap:anywhere] xl:col-span-8 xl:row-start-2">
               <ProfileTabs
                 label={t("tabs.label")}
                 panels={{
