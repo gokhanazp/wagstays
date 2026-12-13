@@ -202,6 +202,7 @@ model SitterProfile {
   application       SitterApplication?
   availability      SitterAvailability[]
   timeOff           SitterTimeOff[]
+  dayOverrides      SitterDayOverride[]
   species           SitterSpecies[]
   ownerReviews      OwnerReview[]
   createdAt         DateTime      @default(now())
@@ -220,6 +221,18 @@ model SitterAvailability {
 }
 
 // Days the sitter is away / fully booked outside the platform (inclusive local dates, YYYY-MM-DD).
+// Per-date availability set on the sitter's calendar (overrides the weekly pattern): open = available that day.
+model SitterDayOverride {
+  id        String        @id @default(cuid())
+  sitterId  String
+  sitter    SitterProfile @relation(fields: [sitterId], references: [id], onDelete: Cascade)
+  date      String        // YYYY-MM-DD in the sitter's city time zone
+  open      Boolean
+  createdAt DateTime      @default(now())
+
+  @@unique([sitterId, date])
+}
+
 model SitterTimeOff {
   id        String        @id @default(cuid())
   sitterId  String
@@ -308,7 +321,11 @@ model Booking {
   quantity           Int           @default(1)   // nights (boarding), days (day care) or visits/walks for this booking
   seriesId           String?       // weekly recurring bookings share a series id (one row per occurrence)
   meetAndGreet       Boolean       @default(false) // owner asked for a free Meet & Greet first
-  status             String        @default("DRAFT") // DRAFT | PENDING | CONFIRMED | DECLINED | COMPLETED | CANCELLED
+  // Request → sitter accepts (ACCEPTED, awaiting payment) → pet parent pays (CONFIRMED)
+  status             String        @default("DRAFT") // DRAFT | PENDING | ACCEPTED | CONFIRMED | DECLINED | COMPLETED | CANCELLED
+  acceptedAt         DateTime?     // sitter accepted the request
+  paymentDueAt       DateTime?     // ACCEPTED bookings must be paid by then or they lapse
+  paidAt             DateTime?
   meetingAddress     String?
   leashPreference    String?
   otherAnimalsReaction String?
@@ -510,7 +527,9 @@ model EmailLog {
 model PlatformSettings {
   id                     String   @id @default("default")
   wagShieldFeeCents      Int      @default(350)
-  serviceFeeCents        Int      @default(225)
+  serviceFeeCents        Int      @default(225)   // legacy flat fee (no longer used; see serviceFeeBps)
+  serviceFeeBps          Int      @default(1000)  // service fee charged to the pet parent: % of the sitter's subtotal (1000 = 10%)
+  enabledPetKinds        String[] @default(["DOG"]) // pet kinds open on the platform (PetKind values); others are hidden until enabled
   wagPointsDiscountCents Int      @default(300)
   vetCoverageCents       Int      @default(500000)
   supportEmail           String   @default("support@wagstays.ca")

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getPlatformSettings } from "@/lib/settings";
 import { formatDateTime, PageHeader } from "@/components/ui";
 import { SettingsForm } from "./_components/SettingsForm";
+import { PetKindsForm } from "./_components/PetKindsForm";
 
 export const metadata: Metadata = { title: "Platform Settings" };
 
@@ -29,6 +30,7 @@ export default async function SettingsPage() {
         }}
         taxRateBps={ontario?.taxRateBps ?? 1300}
       />
+      <PetKindsForm enabled={s.enabledPetKinds} />
     </>
   );
 }
