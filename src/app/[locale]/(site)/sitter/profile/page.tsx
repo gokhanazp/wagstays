@@ -1,3 +1,5 @@
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
+import type { PetKind } from "@/lib/pets";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -19,13 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SitterProfilePage() {
   const { profile: p } = await requireSitter();
   const t = await getTranslations("sitter");
-  const [photos, skills, tags, settings, species, dogWalking] = await Promise.all([
+  const [photos, skills, tags, settings, species, dogWalking, enabledKinds] = await Promise.all([
     db.sitterPhoto.findMany({ where: { sitterId: p.id }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { id: true, url: true, caption: true } }),
     db.sitterSkill.findMany({ where: { sitterId: p.id }, orderBy: { sortOrder: "asc" }, select: { id: true, label: true, emoji: true } }),
     db.sitterTag.findMany({ where: { sitterId: p.id }, orderBy: { sortOrder: "asc" }, select: { id: true, label: true, icon: true } }),
     getPlatformSettings(),
     db.sitterSpecies.findMany({ where: { sitterId: p.id }, select: { kind: true } }),
     db.service.count({ where: { sitterId: p.id, type: "DOG_WALKING", active: true } }),
+    getEnabledPetKinds(),
   ]);
 
   const badges = [
@@ -82,7 +85,9 @@ export default async function SitterProfilePage() {
           acceptsMedium: p.acceptsMedium,
           acceptsLarge: p.acceptsLarge,
           acceptsGiant: p.acceptsGiant,
-          kinds: species.map((s) => s.kind),
+          // only the pet kinds open on the platform; stored closed kinds are kept by updateProfile
+          kinds: species.map((s) => s.kind).filter((k) => enabledKinds.includes(k as PetKind)),
+          enabledKinds,
           offersDogWalking: dogWalking > 0,
         }}
       />

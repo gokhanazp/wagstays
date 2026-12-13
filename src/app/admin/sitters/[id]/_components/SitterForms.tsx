@@ -250,7 +250,7 @@ export function ServiceRowForm({
   );
 }
 
-export function SpeciesForm({ sitterId, kinds, offersDogWalking }: { sitterId: string; kinds: string[]; offersDogWalking: boolean }) {
+export function SpeciesForm({ sitterId, kinds, offersDogWalking, closed = [] }: { sitterId: string; kinds: string[]; offersDogWalking: boolean; closed?: string[] }) {
   const [state, action, pending] = useActionState(updateSitterSpecies, undefined);
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -262,8 +262,9 @@ export function SpeciesForm({ sitterId, kinds, offersDogWalking }: { sitterId: s
       <input name="sitterId" type="hidden" value={sitterId} />
       <p className="font-body-sm text-body-sm text-on-surface-variant">
         Shown on the profile, used by search filters and enforced at booking.{offersDogWalking && " Dogs are locked while Dog Walking is active."}
+        {closed.length > 0 && " Pet types marked (closed) are kept but hidden on the site until opened in Settings."}
       </p>
-      <PetKindPicker defaultValue={kinds} locked={offersDogWalking ? ["DOG"] : []} lockedHint="Dog Walking is active" />
+      <PetKindPicker closed={closed} closedLabel="(closed)" defaultValue={kinds} locked={offersDogWalking ? ["DOG"] : []} lockedHint="Dog Walking is active" />
       <OnRequestFields error={state?.fieldErrors?.requestNote?.[0]} />
       {!state?.fieldErrors?.requestNote && <Feedback state={state} />}
       <div className="flex justify-end">

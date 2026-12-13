@@ -1,4 +1,4 @@
-export const SERVICE_TYPES = ["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"] as const;
+export const SERVICE_TYPES = ["BOARDING", "DOG_WALKING", "DAY_CARE", "DROP_IN"] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 export const SERVICE_LABELS: Record<ServiceType, string> = {
@@ -43,12 +43,14 @@ export const DEFAULT_TIME_ZONE = "America/Toronto";
 export const ROLES = ["OWNER", "SITTER", "ADMIN"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const BOOKING_STATUSES = ["DRAFT", "PENDING", "CONFIRMED", "DECLINED", "COMPLETED", "CANCELLED"] as const;
+// Request-first: PENDING (request sent) → ACCEPTED (sitter said yes, awaiting payment) → CONFIRMED (paid).
+export const BOOKING_STATUSES = ["DRAFT", "PENDING", "ACCEPTED", "CONFIRMED", "DECLINED", "COMPLETED", "CANCELLED"] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, { label: string; tone: "neutral" | "primary" | "warning" | "danger" | "success" }> = {
   DRAFT: { label: "Draft", tone: "neutral" },
   PENDING: { label: "Awaiting sitter", tone: "warning" },
+  ACCEPTED: { label: "Awaiting payment", tone: "warning" },
   CONFIRMED: { label: "Confirmed", tone: "primary" },
   DECLINED: { label: "Declined", tone: "danger" },
   COMPLETED: { label: "Completed", tone: "success" },
@@ -64,8 +66,17 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, { label: strin
   REJECTED: { label: "Rejected", tone: "danger" },
 };
 
-// Fallback platform fees (cents). Live values come from PlatformSettings via getPlatformSettings().
-export const WAGSHIELD_FEE_CENTS = 350;
-export const SERVICE_FEE_CENTS = 225;
+/** Statuses that hold the sitter's calendar slot (an accepted request holds it while payment is pending). */
+export const SLOT_HOLDING_STATUSES = ["PENDING", "ACCEPTED", "CONFIRMED"] as const;
+
+/** An accepted request must be paid within this window (or by the booking start, whichever is earlier). */
+export const PAYMENT_WINDOW_MS = 24 * 3_600_000;
+/** cancelReason stored when an accepted request lapses unpaid. */
+export const PAYMENT_LAPSED_REASON = "Payment not completed";
+
+// Fallback platform fees. Live values come from PlatformSettings via getPlatformSettings().
+/** Service fee charged to the pet parent, in basis points of the sitter's subtotal (1000 = 10%). */
+export const SERVICE_FEE_BPS = 1000;
+export const SERVICE_FEE_BPS_MAX = 3000;
 export const WAGPOINTS_DISCOUNT_CENTS = 300;
-export const VET_COVERAGE_CENTS = 500_000;
+

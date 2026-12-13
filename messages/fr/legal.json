@@ -39,8 +39,8 @@
     },
     "bookings": {
       "title": "Réservations, paiements et frais",
-      "p1": "Les prix sont fixés par les Gardiens et affichés en dollars canadiens <b>avant taxes</b>. Les taxes de vente applicables (par exemple, la TVH de 13 % en Ontario) figurent sur une ligne distincte au paiement. Chaque réservation comprend aussi des frais de service WagStays (actuellement {serviceFee}) et la protection WagShield (actuellement {wagShieldFee}).",
-      "p2": "Les paiements sont traités par notre partenaire de paiement au moyen des paiements à retenue sécurisée: votre carte est autorisée lorsque vous réservez, débitée lorsque le Gardien accepte, et les fonds sont versés au Gardien une fois le service terminé.",
+      "p1": "Les prix sont fixés par les Gardiens et affichés en dollars canadiens <b>avant taxes</b>. Les taxes de vente applicables (par exemple, la TVH de 13 % en Ontario) figurent sur une ligne distincte au paiement. Chaque réservation comprend aussi des frais de service WagStays, actuellement de {serviceFee} du prix du Gardien, payés par le Propriétaire.",
+      "p2": "Une réservation commence par une demande: vous ne payez rien en l'envoyant. Une fois que le Gardien l'accepte, vous payez dans le délai indiqué pour confirmer la réservation. Les paiements sont traités par notre partenaire de paiement, et les fonds sont versés au Gardien une fois le service terminé.",
       "p3": "Les WagPoints sont des crédits promotionnels sans valeur monétaire. Ils ne peuvent être ni transférés ni échangés contre de l'argent, et peuvent expirer."
     },
     "cancellations": {
@@ -62,10 +62,6 @@
       "title": "Messages et avis",
       "p1": "Utilisez la messagerie WagStays pour discuter des réservations. Pour protéger la communauté, nous pouvons examiner les messages qui nous sont signalés ou repérés par des outils de sécurité automatisés. Les avis doivent refléter une expérience réelle. Nous pouvons retirer tout contenu qui enfreint les présentes Conditions.",
       "p2": "Contenu des profils. Pour corriger des erreurs de fait évidentes, retirer du contenu qui enfreint les présentes Conditions, protéger les personnes et les animaux ou respecter la loi, nous pouvons modifier ou masquer du contenu du profil d'un Gardien (par exemple du texte, des photos, des étiquettes ou des compétences). Nous informerons le Gardien par courriel de ce qui a changé et pourquoi. Nous ne modifions jamais les prix, les services ou les disponibilités d'un Gardien, sauf à sa demande."
-    },
-    "wagshield": {
-      "title": "Protection WagShield",
-      "p1": "La protection WagShield peut rembourser les frais vétérinaires admissibles jusqu'à {coverage} par réservation, sous réserve des conditions, des exclusions et de la procédure de réclamation de WagShield publiées séparément. WagShield n'est pas une police d'assurance et ne remplace pas votre propre assurance pour animaux ou responsabilité civile."
     },
     "liability": {
       "title": "Avis de non-responsabilité et limitation de responsabilité",
@@ -105,7 +101,6 @@
       "given4": "Pour les Gardiens: pièce d'identité avec photo émise par le gouvernement, résultats de la vérification des antécédents en vue d'un travail auprès de personnes vulnérables, certifications, photos du domicile et renseignements de versement.",
       "auto": "Renseignements recueillis automatiquement",
       "auto1": "Renseignements sur l'appareil et l'utilisation, comme le type de navigateur, les pages consultées et la position approximative.",
-      "auto2": "Trajets GPS des promenades lorsqu'un Gardien partage des mises à jour en direct pendant une réservation.",
       "auto3": "Témoins (cookies) nécessaires pour maintenir votre session ouverte et mémoriser vos préférences.",
       "cards": "Les numéros de carte sont traités par notre fournisseur de paiement; WagStays ne conserve que la marque de la carte et ses quatre derniers chiffres."
     },

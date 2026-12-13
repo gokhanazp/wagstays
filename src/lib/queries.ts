@@ -5,12 +5,14 @@ import { distanceKm } from "./format";
 import { PET_SIZES, SERVICE_SLUGS, serviceFromSlug, type PetSize, type ServiceType } from "./constants";
 import { getCurrentUser } from "./session";
 import { PET_KINDS, normalizeKinds, type PetKind } from "./pets";
+import { getEnabledPetKinds } from "./pet-kinds-enabled";
 import { freeSittersWithSnapshots } from "./availability";
 import { addDays, eachDate, formatDayRange, isIsoDay, isOpenDay, isStayService, todayIn, type AvailabilitySnapshot } from "./availability-core";
 import { holidaysForDates } from "./holidays";
 import { priceBooking, type Fees } from "./pricing";
 import { petLimit, quoteBooking } from "./quote";
 import { getFees } from "./settings";
+import { approxKm, approxPoint, publicName } from "./public-profile";
 import { petLimitBadge, takesPets } from "./price-details";
 import { createTranslator } from "next-intl";
 import searchEn from "../../messages/en/search.json";
@@ -53,6 +55,19 @@ const sitterCardInclude = {
   species: { select: { kind: true } },
 };
 
+/**
+ * A sitter as customers may see it: "Sarah M.", a map point 300–500 m from the home (lib/public-profile) and a
+ * whole-kilometre distance. Every public query returns sitters through this, so exact data never reaches a page.
+ */
+export function publicSitter<T extends { id: string; displayName: string; lat: number; lng: number; distanceKm?: number }>(s: T): T {
+  return {
+    ...s,
+    displayName: publicName(s.displayName),
+    ...approxPoint(s.id, s.lat, s.lng),
+    ...(s.distanceKm !== undefined ? { distanceKm: approxKm(s.distanceKm) } : {}),
+  };
+}
+
 async function favoriteIds() {
   const user = await getCurrentUser();
   if (!user) return new Set<string>();
@@ -71,11 +86,12 @@ export async function getFeaturedSitters(citySlug?: string) {
     favoriteIds(),
   ]);
   const centre = defaultHoodOf(city) ?? city;
-  return sitters.map((s) => ({ ...s, distanceKm: distanceKm(centre, s), isFavorite: favs.has(s.id) }));
+  return sitters.map((s) => publicSitter({ ...s, distanceKm: distanceKm(centre, s), isFavorite: favs.has(s.id) }));
 }
 
 export async function getHomeTestimonials() {
-  return db.review.findMany({ where: { featuredOnHome: true, hidden: false }, orderBy: { createdAt: "desc" }, take: 3 });
+  const reviews = await db.review.findMany({ where: { featuredOnHome: true, hidden: false }, orderBy: { createdAt: "desc" }, take: 3 });
+  return reviews.map((r) => ({ ...r, authorName: publicName(r.authorName) }));
 }
 
 /** Platform-wide numbers from real activity only (completed bookings; reviews left on an actual booking). */
@@ -121,7 +137,8 @@ export const PRICE_RANGE = { min: 15, max: 110 }; // CAD per hour/visit/night
 
 type RawParams = Record<string, string | string[] | undefined>;
 
-export function parseSearchParams(sp: RawParams): SearchFilters {
+/** `enabledKinds` (getEnabledPetKinds()) drops closed pet kinds from `pets=`. */
+export function parseSearchParams(sp: RawParams, enabledKinds?: readonly PetKind[]): SearchFilters {
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]![0] : (sp[k] as string | undefined));
   const flag = (k: string) => one(k) === "1" || one(k) === "true";
   const num = (k: string) => {
@@ -132,7 +149,7 @@ export function parseSearchParams(sp: RawParams): SearchFilters {
     .split(",")
     .map((s) => s.toUpperCase())
     .filter((s): s is PetSize => (PET_SIZES as readonly string[]).includes(s));
-  const pets = normalizeKinds((one("pets") ?? "").split(",").map((s) => s.trim().toUpperCase()));
+  const pets = normalizeKinds((one("pets") ?? "").split(",").map((s) => s.trim().toUpperCase())).filter((k) => !enabledKinds || enabledKinds.includes(k));
   const sort = one("sort");
   return {
     city: one("city") || undefined,
@@ -242,11 +259,15 @@ function estimateFor(opts: {
 export async function searchSitters(f: SearchFilters, locale = "en") {
   const city = await getActiveCity(f.city);
   const centreHood = city.neighbourhoods.find((n) => n.slug === f.hood) ?? defaultHoodOf(city) ?? city.neighbourhoods[0];
-  const [all, favs, fees] = await Promise.all([
+  const [found, favs, fees, enabledKinds] = await Promise.all([
     db.sitterProfile.findMany({ where: { cityId: city.id, status: "ACTIVE", user: { suspended: false } }, include: sitterCardInclude }),
     favoriteIds(),
     getFees(),
+    getEnabledPetKinds(),
   ]);
+  // Only pet kinds open on the platform: sitters who take none of them aren't listed, closed kinds are ignored.
+  const all = found.filter((s) => s.species.some((x) => enabledKinds.includes(x.kind as PetKind)));
+  f = { ...f, pets: f.pets.filter((k) => enabledKinds.includes(k)) };
 
   // Pets in one booking (search "2 pets"): a service only qualifies when the sitter takes that many pets
   // per booking — an additional-pet rate is set and maxPetsPerBooking is high enough (src/lib/quote.ts petLimit).
@@ -269,7 +290,9 @@ export async function searchSitters(f: SearchFilters, locale = "en") {
     (["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"] as const).map((t) => [t, all.filter((s) => s.services.some((x) => x.type === t && fits(x))).length]),
   ) as Record<ServiceType, number>;
   const medicalCount = all.filter((s) => s.vetKnowledge).length;
-  const kindCounts = Object.fromEntries(PET_KINDS.map((k) => [k, all.filter((s) => s.species.some((x) => x.kind === k)).length])) as Record<PetKind, number>;
+  const kindCounts = Object.fromEntries(
+    PET_KINDS.map((k) => [k, enabledKinds.includes(k) ? all.filter((s) => s.species.some((x) => x.kind === k)).length : 0]),
+  ) as Record<PetKind, number>;
 
   // Dog sizes only matter for dogs: a size filter implies the sitter takes dogs, unless the search is for other pets only.
   const sizesApply = f.sizes.length > 0 && (!f.pets.length || f.pets.includes("DOG"));
@@ -330,7 +353,7 @@ export async function searchSitters(f: SearchFilters, locale = "en") {
 
   // "≈ $214 total · 3 nights, 2 dogs" on the cards of this page (in-memory, no extra queries).
   const petWord: SearchEstimate["petWord"] =
-    f.service === "DOG_WALKING" || (f.pets.length === 1 && f.pets[0] === "DOG") ? "DOG" : f.pets.length === 1 && f.pets[0] === "CAT" ? "CAT" : "other";
+    f.service === "DOG_WALKING" || (f.pets.length === 1 && f.pets[0] === "DOG") || (enabledKinds.length === 1 && enabledKinds[0] === "DOG") ? "DOG" : f.pets.length === 1 && f.pets[0] === "CAT" ? "CAT" : "other";
   const estimate = (s: (typeof results)[number]): SearchEstimate | undefined => {
     if (!datesOk && petCount <= 1) return undefined;
     const e = estimateFor({
@@ -356,12 +379,17 @@ export async function searchSitters(f: SearchFilters, locale = "en") {
     page,
     pageCount,
     pageSize: SEARCH_PAGE_SIZE,
-    sitters: results.slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE).map((s): typeof s & { estimate?: SearchEstimate } => ({ ...s, estimate: estimate(s) })),
+    // cards show only the open pet kinds
+    sitters: results
+      .slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE)
+      .map((s): typeof s & { estimate?: SearchEstimate } => publicSitter({ ...s, species: s.species.filter((x) => enabledKinds.includes(x.kind as PetKind)), estimate: estimate(s) })),
     /** every match, for map pins */
-    allMatches: results.map((s) => ({ id: s.id, slug: s.slug, displayName: s.displayName, lat: s.lat, lng: s.lng, priceCents: s.price!.priceCents, unit: s.price!.unit, rating: s.rating, avatarUrl: s.mapPhotoUrl ?? s.avatarUrl, locationNote: s.locationNote, distanceKm: s.distanceKm, kinds: s.species.map((x) => x.kind), petNote: petLimitBadge(s.price!, locale) })),
+    allMatches: results.map(publicSitter).map((s) => ({ id: s.id, slug: s.slug, displayName: s.displayName, lat: s.lat, lng: s.lng, priceCents: s.price!.priceCents, unit: s.price!.unit, rating: s.rating, avatarUrl: s.mapPhotoUrl ?? s.avatarUrl, locationNote: s.locationNote, distanceKm: s.distanceKm, kinds: s.species.map((x) => x.kind).filter((k) => enabledKinds.includes(k as PetKind)), petNote: petLimitBadge(s.price!, locale) })),
     serviceCounts,
     medicalCount,
     kindCounts,
+    /** pet kinds open on the platform (search filters offer only these) */
+    enabledKinds,
   };
 }
 
@@ -393,7 +421,12 @@ export const getSitterBySlug = cache(async (slug: string) => {
   const favs = await favoriteIds();
   const hoods = await db.neighbourhood.findMany({ where: { cityId: sitter.cityId }, select: { slug: true, lat: true, lng: true } });
   const centre = defaultHoodOf({ slug: sitter.city.slug, neighbourhoods: hoods });
-  return { ...sitter, isFavorite: favs.has(sitter.id), distanceKm: centre ? distanceKm(centre, sitter) : undefined };
+  return publicSitter({
+    ...sitter,
+    reviews: sitter.reviews.map((r) => ({ ...r, authorName: publicName(r.authorName) })),
+    isFavorite: favs.has(sitter.id),
+    distanceKm: centre ? distanceKm(centre, sitter) : undefined,
+  });
 });
 
 export type SitterDetail = NonNullable<Awaited<ReturnType<typeof getSitterBySlug>>>;
@@ -406,13 +439,17 @@ export async function getOwnerPets(userId: string) {
 export async function getFavoriteSitters(userId: string) {
   const city = await getActiveCity();
   const centre = defaultHoodOf(city) ?? city;
-  const favs = await db.favorite.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    include: { sitter: { include: sitterCardInclude } },
-  });
-  return favs.map(({ sitter: s }) => ({
+  const [favs, enabledKinds] = await Promise.all([
+    db.favorite.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      include: { sitter: { include: sitterCardInclude } },
+    }),
+    getEnabledPetKinds(),
+  ]);
+  return favs.map(({ sitter: s }) => publicSitter({
     ...s,
+    species: s.species.filter((x) => enabledKinds.includes(x.kind as PetKind)), // open pet kinds only
     price: s.services.find((x) => x.type === "DOG_WALKING") ?? [...s.services].sort((a, b) => a.priceCents - b.priceCents)[0],
     distanceKm: distanceKm(centre, s),
     isFavorite: true,

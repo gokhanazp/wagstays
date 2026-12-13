@@ -26,7 +26,7 @@ import {
 
 type Client = Prisma.TransactionClient | typeof db;
 
-export const ACTIVE_BOOKING_STATUSES = ["PENDING", "CONFIRMED"];
+export const ACTIVE_BOOKING_STATUSES = ["PENDING", "ACCEPTED", "CONFIRMED"]; // ACCEPTED (awaiting payment) holds the slot too
 
 /**
  * Loads availability snapshots for several sitters at once, covering local dates `fromDate`…`toDate`
@@ -36,7 +36,7 @@ export async function loadSnapshots(sitterIds: string[], fromDate: string, toDat
   const ids = [...new Set(sitterIds)];
   const out = new Map<string, AvailabilitySnapshot>();
   if (!ids.length) return out;
-  const [profiles, hours, timeOff, bookings] = await Promise.all([
+  const [profiles, hours, overrides, timeOff, bookings] = await Promise.all([
     client.sitterProfile.findMany({
       where: { id: { in: ids } },
       select: { id: true, boardingCapacity: true, noticeHours: true, city: { select: { timeZone: true } } },
@@ -44,6 +44,10 @@ export async function loadSnapshots(sitterIds: string[], fromDate: string, toDat
     client.sitterAvailability.findMany({
       where: { sitterId: { in: ids } },
       select: { sitterId: true, weekday: true, startMinute: true, endMinute: true },
+    }),
+    client.sitterDayOverride.findMany({
+      where: { sitterId: { in: ids }, date: { gte: fromDate, lte: toDate } },
+      select: { sitterId: true, date: true, open: true },
     }),
     client.sitterTimeOff.findMany({
       where: { sitterId: { in: ids }, endDate: { gte: fromDate }, startDate: { lte: toDate } },
@@ -66,6 +70,7 @@ export async function loadSnapshots(sitterIds: string[], fromDate: string, toDat
       noticeHours: p.noticeHours,
       capacity: Math.max(1, p.boardingCapacity),
       hours: hours.filter((h) => h.sitterId === p.id).map(({ weekday, startMinute, endMinute }) => ({ weekday, startMinute, endMinute })),
+      overrides: Object.fromEntries(overrides.filter((o) => o.sitterId === p.id).map((o) => [o.date, o.open])),
       timeOff: timeOff.filter((t) => t.sitterId === p.id).map(({ id, startDate, endDate, note }) => ({ id, startDate, endDate, note })),
       bookings: bookings
         .filter((b) => b.sitterId === p.id)

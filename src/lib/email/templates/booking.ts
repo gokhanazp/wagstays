@@ -10,6 +10,7 @@ import { mailT } from "../i18n";
 import { emailUrl, unsubscribeUrl, type EmailCategory } from "../links";
 import { getRecipient, wants, type Recipient } from "../recipients";
 import type { EmailContent } from "../layout";
+import { publicFirstName } from "@/lib/public-profile";
 
 // Booking emails: data loading, formatting and rendering. The event handlers (src/lib/events/email-booking.ts)
 // and the reminders cron (./booking-reminders.ts) decide *when* to send; this file decides *what* is sent.
@@ -31,6 +32,9 @@ export const bookingSelect = {
   totalCents: true,
   discountCents: true,
   confirmedAt: true,
+  acceptedAt: true,
+  paymentDueAt: true,
+  paidAt: true,
   completedAt: true,
   cancelledAt: true,
   updatedAt: true,
@@ -50,7 +54,8 @@ export type MailBooking = NonNullable<Awaited<ReturnType<typeof loadBooking>>>;
 /** Occurrences of a weekly series described together in one email (just [b] for a single booking). */
 export type Group = { lead: MailBooking; members: { id: string; startAt: Date; subtotalCents: number; totalCents: number; discountCents: number }[] };
 
-const sitterFirstName = (displayName: string) => (displayName.includes("&") ? displayName : displayName.split(" ")[0] || displayName);
+/** "Sarah" / "Liam & Priya": never a surname in emails (lib/public-profile). */
+const sitterFirstName = (displayName: string) => publicFirstName(displayName) || displayName;
 const excerpt = (s: string | null | undefined, max = 200) => {
   const v = (s ?? "").replace(/\s+/g, " ").trim();
   return v.length > max ? `${v.slice(0, max - 1).trimEnd()}…` : v;
@@ -66,6 +71,11 @@ function when(start: Date, end: Date, tz: string, locale: string) {
     ? `${day.format(start)} · ${time.format(start)} – ${time.format(end)}`
     : `${day.format(start)}, ${time.format(start)} → ${day.format(end)}, ${time.format(end)}`;
 }
+/** "Sat, Dec 13, 3:00 p.m." in the booking's time zone. */
+const dueTime = (d: Date, tz: string, locale: string) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { timeZone: tz, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    .format(d)
+    .replace(/ (?=[ap]\.?m\.?)/gi, "\u00a0");
 const shortDay = (d: Date, tz: string, locale: string) =>
   new Intl.DateTimeFormat(intlLocale(locale), { timeZone: tz, weekday: "short", month: "short", day: "numeric" }).format(d);
 
@@ -91,7 +101,10 @@ const sitterPath = (b: MailBooking) => `/sitter/bookings/${b.id}`;
 export type BookingMailKind =
   | "booking.request"
   | "booking.request.nudge"
+  | "booking.accepted"
+  | "booking.payment.reminder"
   | "booking.confirmed"
+  | "booking.confirmed.sitter"
   | "booking.declined"
   | "booking.cancelled.owner"
   | "booking.cancelled.sitter"
@@ -103,7 +116,10 @@ export type BookingMailKind =
 const CATEGORY: Record<BookingMailKind, EmailCategory> = {
   "booking.request": "bookings",
   "booking.request.nudge": "bookings",
+  "booking.accepted": "bookings",
+  "booking.payment.reminder": "bookings",
   "booking.confirmed": "bookings",
+  "booking.confirmed.sitter": "bookings",
   "booking.declined": "bookings",
   "booking.cancelled.owner": "bookings",
   "booking.cancelled.sitter": "bookings",
@@ -112,7 +128,16 @@ const CATEGORY: Record<BookingMailKind, EmailCategory> = {
   "reminder.owner": "reminders",
   "reminder.sitter": "reminders",
 };
-const TO_SITTER = new Set<BookingMailKind>(["booking.request", "booking.request.nudge", "booking.cancelled.sitter", "booking.completed.sitter", "reminder.sitter"]);
+const TO_SITTER = new Set<BookingMailKind>([
+  "booking.request",
+  "booking.request.nudge",
+  "booking.confirmed.sitter",
+  "booking.cancelled.sitter",
+  "booking.completed.sitter",
+  "reminder.sitter",
+]);
+/** Payment emails: always sent (an unpaid accepted request lapses), no unsubscribe footer. */
+const PAYMENT = new Set<BookingMailKind>(["booking.accepted", "booking.payment.reminder", "booking.confirmed"]);
 
 type Built = Omit<EmailContent, "locale" | "footer" | "name"> & { subject: string };
 
@@ -165,7 +190,7 @@ function buildRaw(kind: BookingMailKind, g: Group, r: Pick<Recipient, "locale">,
   }
   details.push({ label: t("details.pets", { count: petList.length }), value: pets });
   const toSitter = TO_SITTER.has(kind);
-  const withMoney = kind === "booking.request" || kind === "booking.confirmed" || kind === "booking.request.nudge";
+  const withMoney = ["booking.request", "booking.request.nudge", "booking.accepted", "booking.payment.reminder", "booking.confirmed", "booking.confirmed.sitter"].includes(kind);
   if (withMoney) details.push(toSitter ? { label: t("details.youEarn"), value: money(sum("subtotalCents")) } : { label: t("details.total"), value: money(sum("totalCents")) });
 
   const button = (label: string, path: string) => ({ label, url: emailUrl(path, locale) });
@@ -195,11 +220,24 @@ function buildRaw(kind: BookingMailKind, g: Group, r: Pick<Recipient, "locale">,
         details,
         button: button(t("nudge.button"), sitterPath(b)),
       };
-    case "booking.confirmed": {
-      const note = excerpt(b.sitterNote);
+    case "booking.accepted":
+    case "booking.payment.reminder": {
+      const note = kind === "booking.accepted" ? excerpt(b.sitterNote) : "";
       if (note) details.push({ label: t("details.noteFrom", { name: sitter }), value: note });
+      const time = b.paymentDueAt ? dueTime(b.paymentDueAt, tz, locale) : "";
+      const k = kind === "booking.accepted" ? "accepted" : "payReminder";
       return {
-        subject: t("confirmed.subject", { sitter }),
+        subject: t(`${k}.subject`, { sitter, time, pets }),
+        title: t(`${k}.title`),
+        preheader: t(`${k}.preheader`, { ...v, time }),
+        paragraphs: [series ? t(`${k}.bodySeries`, { ...v, series, time }) : t(`${k}.body`, { ...v, time }), t("accepted.lapse")],
+        details,
+        button: button(t("accepted.button"), `${ownerPath(b)}/pay`),
+      };
+    }
+    case "booking.confirmed": {
+      return {
+        subject: t("confirmed.subject", { sitter, pets }),
         title: t("confirmed.title"),
         preheader: t("confirmed.preheader", v),
         paragraphs: [series ? t("confirmed.bodySeries", { ...v, series }) : t("confirmed.body", v), t("confirmed.tip", { sitter })],
@@ -207,6 +245,15 @@ function buildRaw(kind: BookingMailKind, g: Group, r: Pick<Recipient, "locale">,
         button: button(t("confirmed.button"), ownerPath(b)),
       };
     }
+    case "booking.confirmed.sitter":
+      return {
+        subject: t("confirmedSitter.subject", { owner, pets }),
+        title: t("confirmedSitter.title"),
+        preheader: t("confirmedSitter.preheader", v),
+        paragraphs: [series ? t("confirmedSitter.bodySeries", { ...v, series }) : t("confirmedSitter.body", v), t("confirmedSitter.tip", { owner })],
+        details,
+        button: button(t("confirmedSitter.button"), sitterPath(b)),
+      };
     case "booking.declined":
       return {
         subject: t("declined.subject", { sitter }),
@@ -219,7 +266,7 @@ function buildRaw(kind: BookingMailKind, g: Group, r: Pick<Recipient, "locale">,
     case "booking.cancelled.owner":
     case "booking.cancelled.sitter": {
       const actor = extra.actor ?? b.cancelledBy ?? "ADMIN";
-      const by = actor === "OWNER" ? "ByOwner" : actor === "SITTER" ? "BySitter" : "ByAdmin";
+      const by = actor === "OWNER" ? "ByOwner" : actor === "SITTER" ? "BySitter" : actor === "SYSTEM" ? "ByLapse" : "ByAdmin";
       const toOwner = kind === "booking.cancelled.owner";
       // Only free-text reasons written by the sitter are shown; owner reasons are stored as English codes.
       const reason = actor === "SITTER" ? excerpt(b.cancelReason) : "";
@@ -285,7 +332,8 @@ export async function sendBookingEmail(
   const r = await getRecipient(userId);
   if (!r) return "noRecipient";
   const category = CATEGORY[kind];
-  if (!wants(r, category)) return "optedOut";
+  const payment = PAYMENT.has(kind);
+  if (!payment && !wants(r, category)) return "optedOut";
   if (await wasSent({ kind, bookingId: b.id, userId })) return "duplicate";
   const { subject, ...content } = buildBookingEmail(kind, g, r, extra);
   const unsubscribe = { kind: "user" as const, userId, category };
@@ -298,9 +346,9 @@ export async function sendBookingEmail(
     bookingId: b.id,
     locale: r.locale,
     name: r.firstName,
-    unsubscribe,
+    ...(!payment && { unsubscribe }),
     idempotencyKey: `${kind}:${b.id}:${userId}`,
-    footer: { manageUrl: emailUrl("/account/settings#email", r.locale), unsubscribeUrl: unsubscribeUrl(unsubscribe, r.locale) },
+    ...(!payment && { footer: { manageUrl: emailUrl("/account/settings#email", r.locale), unsubscribeUrl: unsubscribeUrl(unsubscribe, r.locale) } }),
   });
   return res.status;
 }

@@ -1,23 +1,24 @@
 {
   "meta": {
     "title": "WagStays — Trusted Pet Sitters & Dog Walkers in Toronto",
-    "description": "Book verified, loving pet sitters and dog walkers near you in Toronto. Every sitter is reviewed by our team, with a free Meet & Greet and vet care coverage on every booking."
+    "description": "Book verified, loving sitters for overnight boarding and dog walking near you in Toronto. Every sitter is reviewed by our team, with a free Meet & Greet and clear prices before you book."
   },
   "hero": {
     "badge": "{city}'s Most Loved Pet Care Platform",
     "titleLine1": "For Your Furry Best Friend",
     "titleLine2": "Loving & Trusted",
     "titleLine3": "Sitters Right Next Door",
-    "intro": "Verified pet lovers in your neighbourhood, professional dog walkers and free 24/7 emergency vet support, so you can travel with total peace of mind while your pet is in great hands.",
+    "intro": "Caring pet lovers in your neighbourhood for overnight stays and dog walks, each one reviewed by our team. Start with a free Meet & Greet, see clear prices before you book and get updates by message, so you can travel with peace of mind.",
     "avatarAlt1": "WagStays sitter holding a tabby kitten",
     "avatarAlt2": "WagStays sitter with a Golden Retriever",
     "avatarAlt3": "WagStays sitter with two small dogs",
     "parents": "+{count}k",
     "rating": "{rating} / {max}",
     "bookings": "{count}+ happy bookings completed",
-    "photoAlt": "A happy Golden Retriever playing catch with a dog walker in a sunny park",
-    "vetCovered": "Vet Care Covered",
-    "sampleWalk": "Afternoon walk booked",
+    "photoAlt": "A happy Golden Retriever playing catch with its sitter in a sunny park",
+    "meetGreetBadge": "Free Meet & Greet",
+    "sampleStay": "Weekend stay booked",
+    "sampleNights": "{count, plural, one {# night} other {# nights}}",
     "example": "Example",
     "reviewedTitle": "Every sitter reviewed by our team",
     "reviewedText": "Application, documents and a Meet & Greet before they can take bookings."
@@ -40,7 +41,7 @@
     "addPet": "Add a pet",
     "submit": "Find a Sitter 🐾",
     "trustVerified": "Every Sitter Reviewed by Our Team",
-    "trustVet": "Free WagShield Vet Cover up to {amount}",
+    "trustMeetGreet": "Free Meet & Greet Before You Book",
     "trustUpdates": "Updates from Your Sitter by Message",
     "addDates": "Add dates"
   },
@@ -57,7 +58,7 @@
     },
     "cards": {
       "DOG_WALKING": {
-        "eyebrow": "Most Popular",
+        "eyebrow": "Daily Exercise",
         "title": "Dog Walking",
         "body": "Solo walks with potty breaks, fresh water and plenty of sniffing adventures — your walker checks in by message.",
         "chip1": "30 / 60 min",
@@ -65,7 +66,7 @@
         "chip3": "Solo Walks"
       },
       "BOARDING": {
-        "eyebrow": "Cage-Free Stays",
+        "eyebrow": "Most Popular",
         "title": "Overnight Boarding",
         "body": "While you're away, your pet stays in a sitter's cosy home: cage-free, loved and treated like family all night.",
         "chip1": "Cosy Home",
@@ -73,12 +74,12 @@
         "chip3": "Special Diets"
       },
       "DROP_IN": {
-        "eyebrow": "Ideal for Cats",
-        "title": "Cat Visits & Play",
-        "body": "In the comfort of their own home: food, fresh water, litter cleaning, brushing and a 30-minute laser play session.",
+        "eyebrow": "Ideal for Homebodies",
+        "title": "Home Visits & Play",
+        "body": "In the comfort of their own home: food, fresh water, a potty break, cuddles and a 30-minute play session.",
         "chip1": "Stays at Home",
-        "chip2": "Litter Cleaning",
-        "chip3": "Photos & Video"
+        "chip2": "Potty Break",
+        "chip3": "Playtime"
       },
       "DAY_CARE": {
         "eyebrow": "For Office Days",
@@ -127,22 +128,8 @@
       "body": "Your sitter keeps you posted by message during the booking, and you get a notification whenever they write.",
       "chip": "Message & Push Updates"
     },
-    "pricingNote": "Clear prices, no surprises — the sitter's rate plus a flat fee, WagShield vet cover and HST.",
+    "pricingNote": "Clear prices, no surprises — the sitter's rate plus a service fee and HST, all shown before you book.",
     "pricingLink": "How pricing works"
-  },
-  "wagshield": {
-    "eyebrow": "🛡️ Protection, No Strings Attached",
-    "title": "Everything's Covered with WagShield Protection",
-    "text": "To us, every pet is family. That's why every booking on our platform is automatically protected by our highest safety standards.",
-    "learnMore": "Learn More About Our Safety Standards",
-    "vetTitle": "Free Vet Care Coverage",
-    "vetText": "If something unexpected happens during a booking, we cover up to {amount} in vet treatment costs.",
-    "lineTitle": "24/7 Emergency Vet Line",
-    "lineText": "You or your sitter can reach our emergency vet video line with a single tap, any time of day or night.",
-    "vettingTitle": "Rigorous Sitter Vetting",
-    "vettingText": "Only 2 in 10 applicants are accepted, after ID verification, a home check and a Police Vulnerable Sector Check.",
-    "paymentsTitle": "Secure Hold Payments",
-    "paymentsText": "Your payment is held securely and only released to the sitter once the stay is complete and you confirm."
   },
   "testimonials": {
     "eyebrow": "Real Reviews, Happy Pets",
@@ -156,7 +143,7 @@
     "title2": "Earn Extra Income as a Sitter in Your Neighbourhood!",
     "text": "Set your own hours, choose the pets you welcome and name your own rates. Spend your days with adorable pets and earn <hl>{min} – {max}</hl> a month.",
     "become": "Become a Sitter 🐾",
-    "video": "How to Become a Sitter (2-Min Video)",
+    "howTo": "How Becoming a Sitter Works",
     "photoAlt": "A happy pet sitter sitting on the grass with three playful dogs",
     "avg": "Avg. {amount}",
     "avgNote": "Monthly earnings of active sitters"

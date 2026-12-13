@@ -213,10 +213,14 @@ const dollars = (label: string, max: number) =>
     .refine((c) => c <= max * 100, `${label[0].toUpperCase()}${label.slice(1)} can't exceed $${max.toLocaleString("en-CA")}.`);
 
 const SettingsSchema = z.object({
-  wagShieldFee: dollars("the WagShield fee", 100),
-  serviceFee: dollars("the service fee", 100),
+  // Service fee: % of the sitter's subtotal, stored in basis points (10% = 1000).
+  serviceFeePct: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter the service fee as a percentage (e.g. 10).")
+    .transform((v) => Math.round(Number(v) * 100))
+    .refine((bps) => bps <= 3000, "The service fee can't exceed 30%."),
   wagPointsDiscount: dollars("the WagPoints discount", 100),
-  vetCoverage: dollars("vet coverage", 100_000),
   pointsEarnRate: z
     .string()
     .trim()
@@ -242,10 +246,8 @@ export async function saveSettings(_: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: "Please fix the highlighted fields.", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   const d = parsed.data;
   const data = {
-    wagShieldFeeCents: d.wagShieldFee,
-    serviceFeeCents: d.serviceFee,
+    serviceFeeBps: d.serviceFeePct,
     wagPointsDiscountCents: d.wagPointsDiscount,
-    vetCoverageCents: d.vetCoverage,
     pointsEarnRateBps: d.pointsEarnRate,
     referralRewardCents: d.referralReward,
     supportEmail: d.supportEmail,

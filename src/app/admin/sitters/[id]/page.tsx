@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
+import { PET_KINDS } from "@/lib/pets";
 import { formatMoney, formatRating } from "@/lib/format";
 import {
   BOOKING_STATUS_LABELS,
@@ -44,6 +46,7 @@ export default async function AdminSitterPage({ params }: { params: Promise<{ id
   if (!sitter) notFound();
   const tz = sitter.city.timeZone;
 
+  const enabledKinds = await getEnabledPetKinds();
   const [bookings, reviews, earnings] = await Promise.all([
     db.booking.findMany({
       where: { sitterId: sitter.id, status: { not: "DRAFT" } },
@@ -138,6 +141,7 @@ export default async function AdminSitterPage({ params }: { params: Promise<{ id
           <Card className="pb-space-lg">
             <CardHeader icon="pets" title="Pets cared for" />
             <SpeciesForm
+              closed={PET_KINDS.filter((k) => !enabledKinds.includes(k))}
               kinds={sitter.species.map((s) => s.kind)}
               offersDogWalking={sitter.services.some((s) => s.type === "DOG_WALKING" && s.active)}
               sitterId={sitter.id}

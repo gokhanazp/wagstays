@@ -5,8 +5,8 @@
   },
   "page": {
     "liveArea": "Live area: {city} / {hood}",
-    "guaranteeTitle": "WagStays 100% Trust Guarantee",
-    "guaranteeText": "Every walk and stay is protected by {amount} in WagShield emergency vet coverage.",
+    "guaranteeTitle": "Every Sitter Reviewed by Our Team",
+    "guaranteeText": "Ask for a free Meet & Greet before you book, and message any sitter with your questions.",
     "learnMore": "Learn More",
     "resultsTitle": "<hl>{count, plural, one {# trusted sitter} other {# trusted sitters}}</hl> found around {hood}",
     "list": "List",

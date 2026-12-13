@@ -118,17 +118,20 @@ const SIZES = ["SMALL", "MEDIUM", "LARGE", "GIANT"] as const;
 
 /**
  * Why `sitter` can't take `pet` ("Sarah doesn't care for rabbits"), or null when they can.
- * Pass `serviceType` to also apply "dog walking is for dogs". Used by the booking widget, checkout and the
- * booking server action (which is the authority).
+ * Pass `serviceType` to also apply "dog walking is for dogs", and `enabledKinds` (getEnabledPetKinds()) to block
+ * kinds that aren't open on the platform yet ("Bookings for cats aren't open on WagStays yet"). Used by the booking
+ * widget, checkout and the booking server action (which is the authority).
  */
 export function petBlockReason(
   sitter: SitterAcceptance,
   pet: { name?: string; species: string; speciesOther?: string | null; size?: string | null },
   serviceType?: string,
   locale = "en",
+  enabledKinds?: readonly string[],
 ): string | null {
   const t = bookingT(locale);
   const kind = petKindOf(pet);
+  if (enabledKinds && !enabledKinds.includes(kind)) return t("pets.closedKind", { kinds: petKindPlural(kind, locale) });
   if (!sitter.kinds.includes(kind)) return t("pets.notKind", { name: sitter.firstName, kinds: petKindPlural(kind, locale) });
   if (kind === "DOG" && pet.size) {
     const ok = { SMALL: sitter.acceptsSmall, MEDIUM: sitter.acceptsMedium, LARGE: sitter.acceptsLarge, GIANT: sitter.acceptsGiant }[pet.size];

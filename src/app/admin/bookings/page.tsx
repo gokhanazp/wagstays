@@ -3,6 +3,7 @@ import { bookingPets, petNames } from "@/lib/pets";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
+import { lapseUnpaidBookings } from "@/lib/booking-lifecycle";
 import { BOOKING_STATUSES, BOOKING_STATUS_LABELS, SERVICE_LABELS, SERVICE_TYPES, type BookingStatus, type ServiceType } from "@/lib/constants";
 import { BTN, Card, EmptyState, INPUT, LABEL, PageHeader, Pager, StatusChip, TD, TH, Table, formatDate } from "@/components/ui";
 import { Select } from "@/components/forms/Select";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Bookings" };
 
 export default async function AdminBookingsPage({ searchParams }: PageProps<"/admin/bookings">) {
   const f = parseBookingFilters(await searchParams);
+  await lapseUnpaidBookings(); // accepted requests past their payment window are cancelled when read
   const [statusGroups, total, sitters] = await Promise.all([
     db.booking.groupBy({ by: ["status"], where: baseWhere(f), _count: true }),
     db.booking.count({ where: bookingWhere(f) }),

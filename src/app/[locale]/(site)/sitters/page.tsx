@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localeAlternates } from "@/lib/seo/site";
-import { getFees } from "@/lib/settings";
 import { Link } from "@/i18n/navigation";
-import { formatMoney } from "@/lib/format";
 import { PRICE_RANGE, getActiveCities, parseSearchParams, searchSitters, toSearchQuery } from "@/lib/queries";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { FilterSidebar } from "./_components/FilterSidebar";
 import type { MapPin } from "./_components/map-types";
 import { Pagination } from "./_components/Pagination";
@@ -29,9 +28,9 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export default async function SittersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = await getTranslations("search.page");
   const locale = await getLocale();
-  const { vetCoverageCents } = await getFees();
   const sp = await searchParams;
-  const filters = parseSearchParams(sp);
+  const enabledKinds = await getEnabledPetKinds();
+  const filters = parseSearchParams(sp, enabledKinds);
   const str = (k: string) => {
     const v = Array.isArray(sp[k]) ? sp[k]![0] : sp[k];
     return typeof v === "string" && ISO_DATE.test(v) ? v : undefined;
@@ -63,7 +62,7 @@ export default async function SittersPage({ searchParams }: { searchParams: Prom
         <div>
           <h3 className="font-title-md text-title-md text-on-surface font-bold">{t("guaranteeTitle")}</h3>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
-            {t("guaranteeText", { amount: formatMoney(vetCoverageCents, { locale }) })}
+            {t("guaranteeText")}
           </p>
         </div>
       </div>
@@ -82,6 +81,7 @@ export default async function SittersPage({ searchParams }: { searchParams: Prom
         <SearchTopBar
           centreHood={centreHood.slug}
           citySlug={city.slug}
+          enabledKinds={enabledKinds}
           cities={cities.map((c) => ({ slug: c.slug, name: c.name, hoods: c.neighbourhoods.map((n) => ({ slug: n.slug, name: n.name })) }))}
           extras={extras}
           filters={filters}
@@ -91,6 +91,7 @@ export default async function SittersPage({ searchParams }: { searchParams: Prom
         <div className="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin py-space-md md:py-space-xl">
           <div className="flex flex-col lg:flex-row gap-space-md md:gap-space-xl items-start">
             <FilterSidebar
+              enabledKinds={enabledKinds}
               extras={extras}
               filters={filters}
               kindCounts={result.kindCounts}

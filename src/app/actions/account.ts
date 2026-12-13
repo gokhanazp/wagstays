@@ -12,6 +12,8 @@ import { allowedTransitions, refreshSitterRating, transitionBooking } from "@/li
 import { saveUpload } from "@/lib/uploads";
 import { emit } from "@/lib/events";
 import { PET_SIZES } from "@/lib/constants";
+import { petKindOf } from "@/lib/pets";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { CANCEL_REASONS } from "@/app/[locale]/(site)/account/_lib";
 import { redirect } from "next/navigation";
 import { localizedPath } from "@/i18n/server";
@@ -219,10 +221,8 @@ export async function savePet(petId: string | null, _: FormState, formData: Form
   const t = await errors();
   const user = await currentUser();
   if (!user) return { error: t("logInAgain") };
-  if (petId) {
-    const existing = await db.pet.findUnique({ where: { id: petId }, select: { ownerId: true } });
-    if (!existing || existing.ownerId !== user.id) return { error: t("notFound") };
-  }
+  const existing = petId ? await db.pet.findUnique({ where: { id: petId }, select: { ownerId: true, species: true, speciesOther: true } }) : null;
+  if (petId && (!existing || existing.ownerId !== user.id)) return { error: t("notFound") };
 
   const parsed = petSchema(t).safeParse(Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")));
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
@@ -231,6 +231,12 @@ export async function savePet(petId: string | null, _: FormState, formData: Form
     return { fieldErrors: { speciesOther: [t("pet.otherKind")] } };
   }
   if (data.species !== "OTHER") data.speciesOther = null;
+  // Only open pet kinds (admin → Settings) for new pets or a change of kind; an existing pet of a closed kind
+  // can still be edited as long as its kind stays the same.
+  const kind = petKindOf(data);
+  if (!(await getEnabledPetKinds()).includes(kind) && !(existing && petKindOf(existing) === kind)) {
+    return { fieldErrors: { [data.species === "OTHER" ? "speciesOther" : "species"]: [t("pet.kindClosed")] } };
+  }
 
   let photoUrl: string | null | undefined = removePhoto ? null : undefined;
   const photo = fileFrom(formData, "photo");
@@ -276,7 +282,7 @@ export async function deletePet(petId: string): Promise<FormState> {
   if (!pet || pet.ownerId !== user.id) return { error: t("notFound") };
 
   const upcoming = await db.booking.count({
-    where: { petId, status: { in: ["PENDING", "CONFIRMED"] }, endAt: { gte: new Date() } },
+    where: { petId, status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] }, endAt: { gte: new Date() } },
   });
   if (upcoming > 0) {
     return { error: t("pet.upcoming", { name: pet.name, count: upcoming }) };

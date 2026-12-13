@@ -15,7 +15,7 @@
     "youPrefix": "Vous: {body}",
     "noMessages": "Aucun message pour l'instant",
     "pickTitle": "Choisissez une conversation",
-    "pickText": "Choisissez une discussion à gauche pour la lire et y répondre. Gardez les paiements et les réservations sur WagStays pour rester couvert par WagShield."
+    "pickText": "Choisissez une discussion à gauche pour la lire et y répondre. Gardez les paiements et les réservations sur WagStays pour que notre équipe de soutien puisse vous aider en cas de besoin."
   },
   "new": {
     "backToMessages": "Retour aux messages",

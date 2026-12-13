@@ -9,6 +9,7 @@ import { formatRating, timeAgo } from "@/lib/format";
 import { canEditReply } from "@/lib/review-rules";
 import { intlLocale } from "@/i18n/routing";
 import { ReviewReply } from "../_components/ReviewReply";
+import { publicName } from "@/lib/public-profile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sitter.meta");
@@ -111,7 +112,7 @@ export default async function SitterReviewsPage({ searchParams }: PageProps<"/[l
                   )}
                   <div className="flex flex-col min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-space-sm gap-y-1">
-                      <span className="font-label-lg text-label-lg text-on-surface">{r.authorName}</span>
+                      <span className="font-label-lg text-label-lg text-on-surface">{publicName(r.authorName)}</span>
                       <span aria-label={t("outOfFive", { rating: r.rating })} className="text-tertiary-container tracking-tight">
                         {"★".repeat(r.rating)}
                         <span className="text-outline-variant">{"★".repeat(5 - r.rating)}</span>

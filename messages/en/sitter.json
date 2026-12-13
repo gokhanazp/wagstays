@@ -114,7 +114,8 @@
       "decline": "Decline request",
       "complete": "Yes, mark completed",
       "cancel": "Cancel booking"
-    }
+    },
+    "acceptInfo": "{name} then has 24 hours to pay. Their address and contacts are shared once they've paid."
   },
   "seriesActions": {
     "acceptAll": "Accept all {count} weekly requests",
@@ -202,7 +203,6 @@
     "repeatsWeekly": "Repeats weekly",
     "gpsOn": "Owner asked for updates by message",
     "youEarn": "You earn",
-    "message": "Message {name}",
     "reportProblem": "Report a problem",
     "series": "Weekly series · {count} weeks",
     "seriesWeek": "Week {n} · {date}",
@@ -233,9 +233,11 @@
     "emergencyPhone": "Emergency phone",
     "vetClinic": "Vet clinic",
     "vetPhone": "Vet phone",
-    "contactsPending": "To protect the owner's privacy, emergency and vet contacts are shared once you accept this request.",
     "contactsHidden": "Emergency and vet contacts are only shared for confirmed bookings.",
-    "reviewFrom": "Review from {name}"
+    "reviewFrom": "Review from {name}",
+    "awaitingPayment": "Accepted — waiting for {name} to pay (by {time})",
+    "sharedAfterPayment": "Shared after payment",
+    "contactsAfterPayment": "{name}'s emergency contact and vet details are shared after payment."
   },
   "profile": {
     "description": "This is what pet parents see when they find you. A warm, detailed profile gets more requests.",
@@ -328,7 +330,8 @@
     "taxLabel": {
       "hst": "HST {pct}%",
       "tax": "tax {pct}%"
-    }
+    },
+    "feesIncl": "incl. {pct} service fee & {tax}"
   },
   "serviceForm": {
     "offered": "Offered — owners can book this",
@@ -359,7 +362,7 @@
     "youEarn": "You earn",
     "perUnit": "per {unit}",
     "ownerPays": "Owner pays",
-    "feesIncl": "incl. WagShield {wagShield}, service fee {serviceFee} & {tax}",
+    "feesIncl": "incl. service fee {serviceFee} & {tax}",
     "dog": {
       "multiTitle": "I take more than one dog",
       "multiOn": "Owners can book several dogs together.",
@@ -392,14 +395,53 @@
     }
   },
   "availability": {
-    "description": "Set when owners can book you. Times are in {city} time; bookings outside your hours, on time off or beyond your capacity are blocked automatically.",
-    "weeklyHours": "Weekly hours",
+    "description": "Mark the days owners can book you. Times are in {city} time; days you're away or fully booked are blocked automatically.",
+    "weeklyHours": "Usual hours (optional)",
     "timeOff": "Time off",
     "bookingRules": "Booking rules",
-    "calendarPreview": "Calendar preview"
+    "calendar": "Your calendar",
+    "weeklyHoursHint": "Only if you want set times for each weekday."
+  },
+  "availabilityCalendar": {
+    "intro": "Tap the days you can take bookings. Hours are optional.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "scopeTwo": "{a} – {b}",
+    "quickActions": "Quick actions for the months shown",
+    "quick": {
+      "allAvailable": "Mark all available",
+      "weekdays": "Mark weekdays",
+      "weekends": "Mark weekends",
+      "clear": "{count, plural, one {Clear month} other {Clear months}}"
+    },
+    "state": {
+      "past": "past",
+      "away": "away (time off)",
+      "available": "available",
+      "unavailable": "not available"
+    },
+    "bookedCount": "{count, plural, one {# booking} other {# bookings}}",
+    "unsavedDay": "not saved yet",
+    "legend": {
+      "available": "Available",
+      "unavailable": "Not available",
+      "booked": "Has bookings",
+      "away": "Away (time off)",
+      "unsaved": "Not saved yet"
+    },
+    "hoursNoteSome": "Available days use your usual hours below, or {hours} on weekdays without hours.",
+    "hoursNoteNone": "Owners can book walks, drop-ins and drop-offs between {hours} on your available days. Want other times? Set your usual hours below.",
+    "noteAway": "You're away on {day}. Remove that time off below to change it.",
+    "noteBooked": "{day} has a booking, so it can't be closed. Cancel or move the booking first.",
+    "noteKept": "{count, plural, one {# day with a booking stays available.} other {# days with bookings stay available.}}",
+    "save": "Save calendar",
+    "discard": "Discard changes",
+    "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+    "saved": "Saved",
+    "openCount": "{count, plural, =0 {No available days shown} one {# available day shown} other {# available days shown}}"
   },
   "weeklyHours": {
-    "intro": "Walks and drop-ins must fit inside these hours. For boarding and day care, drop-off and pick-up days must be open days.",
+    "intro": "Weekdays with hours here are available by default in your calendar. Walks, drop-ins and drop-offs must fit inside these hours. Available days without hours use 8:00 AM – 8:00 PM.",
     "midnight": "{time} (midnight)",
     "endAfterStart": "End must be after start.",
     "overlap": "Time ranges overlap.",
@@ -411,7 +453,7 @@
     "removeRange": "Remove {day} range {n}",
     "addHours": "Add hours",
     "copyAll": "Copy to all days",
-    "save": "Save weekly hours",
+    "save": "Save usual hours",
     "unsaved": "Unsaved changes"
   },
   "bookingRules": {
@@ -438,19 +480,6 @@
     "upcoming": "Upcoming time off",
     "none": "None — you're bookable on all your open days.",
     "days": "{count, plural, one {# day} other {# days}}"
-  },
-  "calendar": {
-    "open": "Open",
-    "booked": "Has bookings",
-    "full": "Stays full",
-    "timeoff": "Time off",
-    "closed": "Closed",
-    "outside": "Outside the preview window.",
-    "timeoffDay": "Time off — no bookings.",
-    "closedDay": "Closed — no hours set for this weekday.",
-    "openDay": "Open {ranges}",
-    "visits": " · {count, plural, one {# walk / visit} other {# walks / visits}} booked",
-    "stays": " · {count, plural, one {# boarding / day-care pet} other {# boarding / day-care pets}}"
   },
   "reviews": {
     "seeOnProfile": "See them on your profile",
@@ -485,7 +514,7 @@
     "bookingNotFound": "Booking not found.",
     "cantChange": "This booking can no longer be changed that way — refresh to see its latest status.",
     "notStarted": "You can mark a booking completed once it has started.",
-    "accepted": "Request accepted — the owner has been notified.",
+    "accepted": "Request accepted — the pet parent has 24 hours to pay.",
     "declined": "Request declined.",
     "completed": "Marked as completed. Nice work!",
     "cancelled": "Booking cancelled.",
@@ -542,7 +571,8 @@
     "checkAddons": "Please check the add-on rates.",
     "dogWalkingNeedsDogs": "Dog Walking needs dogs in “Pets I care for” — add dogs on your profile first.",
     "serviceSaved": "Service saved.",
-    "serviceHidden": "Saved — this service is hidden from owners."
+    "serviceHidden": "Saved — this service is hidden from owners.",
+    "startedAlready": "This booking has already started, so it can't be accepted."
   },
   "availabilityActions": {
     "halfHour": "Times must be on the hour or half hour.",
@@ -551,8 +581,8 @@
     "maxPerDay": "{day}: at most {max} time ranges per day.",
     "overlap": "{day}: {a} overlaps {b}.",
     "unreadable": "Couldn't read your hours — please try again.",
-    "hoursSaved": "Weekly hours saved.",
-    "closedEveryDay": "Saved — you're closed every day, so owners can't book you until you add hours.",
+    "hoursSaved": "Usual hours saved.",
+    "closedEveryDay": "Usual hours cleared — the days you mark available in your calendar use 8:00 AM – 8:00 PM.",
     "capacityNumber": "Choose how many pets you can host.",
     "capacityMin": "You need room for at least one pet.",
     "capacityMax": "At most {max} pets at a time.",
@@ -572,7 +602,14 @@
     "added": "Time off added — owners can't book you on those days.",
     "unknown": "Unknown time off.",
     "alreadyRemoved": "That time off was already removed.",
-    "removed": "Time off removed."
+    "removed": "Time off removed.",
+    "calendarUnreadable": "Couldn't read your calendar changes — please try again.",
+    "calendarBadDate": "One of the dates isn't valid.",
+    "calendarOutOfRange": "You can only change days from today up to 6 months ahead.",
+    "calendarNothing": "There are no changes to save.",
+    "calendarTooMany": "Too many changes at once — save a few months at a time.",
+    "calendarBooked": "{count, plural, one {{days} has a booking, so it can't be closed.} other {# days have bookings ({days}), so they can't be closed.}} Cancel or move the booking first.",
+    "calendarSaved": "Calendar saved."
   },
   "lib": {
     "ownerTags": {
@@ -585,9 +622,8 @@
     },
     "tagIcons": {
       "yard": "Yard",
-      "gps": "GPS",
+      "messages": "Messages",
       "photos": "Photos",
-      "video": "Video",
       "medical": "Medical",
       "smokeFree": "Smoke-free",
       "children": "Children",
@@ -619,6 +655,7 @@
   "actor": {
     "OWNER": "owner",
     "SITTER": "sitter",
-    "ADMIN": "admin"
+    "ADMIN": "admin",
+    "SYSTEM": "WagStays"
   }
 }

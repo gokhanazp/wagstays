@@ -9,6 +9,7 @@ import { bookingDate, bookingRef } from "../../_lib";
 import type { ServiceType } from "@/lib/constants";
 import { NewTicketForm, type BookingOption } from "../_components/NewTicketForm";
 import { bookingPets, petNames } from "@/lib/pets";
+import { publicFirstName } from "@/lib/public-profile";
 
 export async function generateMetadata() {
   const t = await getTranslations("account.meta");
@@ -49,7 +50,7 @@ export default async function NewTicketPage({ searchParams }: PageProps<"/[local
     return {
       value: b.id,
       label: asOwner
-        ? t("new.forWith", { service, pets: names, name: b.sitter.displayName.split(" ")[0] })
+        ? t("new.forWith", { service, pets: names, name: publicFirstName(b.sitter.displayName) })
         : t("new.forOwner", { service, pets: names, name: b.owner.firstName }),
       hint: `${bookingRef(b.id)} · ${bookingDate(b.startAt, b.sitter.city.timeZone, locale)}${asOwner ? "" : t("new.asSitter")}`,
     };

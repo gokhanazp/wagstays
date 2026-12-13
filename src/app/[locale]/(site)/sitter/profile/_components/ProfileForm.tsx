@@ -35,6 +35,8 @@ export type ProfileValues = {
   acceptsLarge: boolean;
   acceptsGiant: boolean;
   kinds: string[];
+  /** Pet kinds open on the platform — the only ones offered in the picker. */
+  enabledKinds: string[];
   /** Sitter offers Dog Walking → DOG can't be unticked. */
   offersDogWalking: boolean;
 };
@@ -140,6 +142,7 @@ export function ProfileForm({ values: v }: { values: ProfileValues }) {
             {v.offersDogWalking && t("dogsStay")}
           </p>
           <PetKindPicker
+            allowed={v.enabledKinds}
             locked={v.offersDogWalking ? ["DOG"] : []}
             lockedHint={t("dogsLocked")}
             onChange={setKinds}

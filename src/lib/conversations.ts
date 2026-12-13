@@ -3,6 +3,7 @@ import { createTranslator } from "next-intl";
 import { db } from "./db";
 import en from "../../messages/en/chat.json";
 import fr from "../../messages/fr/chat.json";
+import { publicName, publicNameOf } from "./public-profile";
 
 const tr = (locale = "en") => createTranslator({ locale: locale === "fr" ? "fr" : "en", messages: { chat: locale === "fr" ? fr : en }, namespace: "chat.inbox" });
 
@@ -25,7 +26,7 @@ function participantWhere(userId: string, sitterId: string | null) {
 
 /** "Emily R." */
 export function ownerDisplayName(o: { firstName: string; lastName: string }) {
-  return `${o.firstName} ${o.lastName.charAt(0)}.`.trim();
+  return publicNameOf(o.firstName, o.lastName);
 }
 
 export async function listConversations(userId: string, locale = "en") {
@@ -55,7 +56,7 @@ export async function listConversations(userId: string, locale = "en") {
     const unread = !!last && last.senderId !== userId && (!readAt || readAt < last.createdAt);
     const other =
       side === "owner"
-        ? { name: c.sitter.displayName, avatarUrl: c.sitter.avatarUrl as string | null, initial: c.sitter.displayName.charAt(0) }
+        ? { name: publicName(c.sitter.displayName), avatarUrl: c.sitter.avatarUrl as string | null, initial: c.sitter.displayName.charAt(0) }
         : { name: ownerDisplayName(c.owner), avatarUrl: c.owner.avatarUrl, initial: c.owner.firstName.charAt(0) };
     return {
       id: c.id,
@@ -104,7 +105,7 @@ export type Thread = NonNullable<Awaited<ReturnType<typeof getThread>>>;
 /** Upcoming (pending / confirmed, not yet ended) bookings between an owner and a sitter. */
 export async function upcomingBookingsBetween(ownerId: string, sitterId: string) {
   return db.booking.findMany({
-    where: { ownerId, sitterId, status: { in: ["PENDING", "CONFIRMED"] }, endAt: { gte: new Date() } },
+    where: { ownerId, sitterId, status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] }, endAt: { gte: new Date() } },
     orderBy: { startAt: "asc" },
     take: 5,
     select: { id: true, startAt: true, status: true, meetAndGreet: true, service: { select: { type: true } }, pet: { select: { name: true } }, petCount: true },

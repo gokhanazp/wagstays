@@ -11,6 +11,7 @@ import { SERVICE_TYPES, type ServiceType } from "@/lib/constants";
 import { SERVICE_PRICE_RULES } from "@/lib/sitter-application";
 import { formatMoney } from "@/lib/format";
 import { PET_KINDS, normalizeKinds } from "@/lib/pets";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { redirect } from "next/navigation";
 import { localizedPath } from "@/i18n/server";
 import { emailApplicationReceived, sendLater } from "@/lib/events/email-misc";
@@ -87,6 +88,11 @@ export async function submitApplication(_: ApplicationState, formData: FormData)
       continue;
     }
     services.push({ type, priceCents: Math.round(price * 100) });
+  }
+  // only pet kinds open on the platform (admin → Settings)
+  const enabledKinds = await getEnabledPetKinds();
+  if (formData.getAll("acceptedKinds").some((k) => !enabledKinds.includes(k as (typeof enabledKinds)[number]))) {
+    fieldErrors.acceptedKinds = [t("kindInvalid")];
   }
   if (parsed.success && services.some((s) => s.type === "DOG_WALKING") && !parsed.data.acceptedKinds.includes("DOG")) {
     fieldErrors.acceptedKinds = [t("dogWalkingNeedsDog")];

@@ -7,7 +7,7 @@ import { BTN, Card, Field, INPUT, TEXTAREA } from "@/components/ui";
 import { Select } from "@/components/forms/Select";
 import type { ServiceType } from "@/lib/constants";
 import { formatMoney } from "@/lib/format";
-import { priceBooking, type Fees } from "@/lib/pricing";
+import { priceBooking, serviceFeePercent, type Fees } from "@/lib/pricing";
 import { ADDON_BOUNDS, SERVICE_DURATIONS, SERVICE_PRICE_BOUNDS, SERVICE_UNITS, dollarsToCents } from "@/lib/sitter";
 import { quoteBooking } from "@/lib/quote";
 import { PriceDetails } from "@/components/pricing/PriceDetails";
@@ -265,7 +265,7 @@ export function ServiceForm({ type, title, icon, service: s, fees, taxRateBps, t
             <span className="font-label-md text-label-md text-on-surface-variant">{t("ownerPays")}</span>
             <span className="font-title-md text-title-md text-on-surface">{quote ? money(quote.totalCents, true) : "—"}</span>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              {t("feesIncl", { wagShield: money(fees.wagShieldFeeCents), serviceFee: money(fees.serviceFeeCents), tax: taxLabel })}
+              {t("feesIncl", { pct: serviceFeePercent(fees.serviceFeeBps, locale), tax: taxLabel })}
             </span>
           </div>
         </div>

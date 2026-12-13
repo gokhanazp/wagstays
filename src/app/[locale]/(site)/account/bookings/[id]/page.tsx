@@ -4,7 +4,8 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { allowedTransitions } from "@/lib/booking-lifecycle";
+import { allowedTransitions, lapseUnpaidBookings } from "@/lib/booking-lifecycle";
+import { BookingChat } from "@/components/booking/BookingChat";
 import { formatMoney, formatRating } from "@/lib/format";
 import { BOOKING_STATUS_LABELS, type BookingStatus, type ServiceType } from "@/lib/constants";
 import { BTN, Card, CardHeader, StatusChip, formatDateTime } from "@/components/ui";
@@ -17,13 +18,14 @@ import { isStayService } from "@/lib/availability-core";
 import { bookingPriceLines } from "@/lib/quote";
 import { bookingPets, petNames } from "@/lib/pets";
 import { PetChips } from "@/components/booking/PetChips";
+import { publicFirstName, publicName } from "@/lib/public-profile";
 
 export async function generateMetadata() {
   const t = await getTranslations("account.meta");
   return { title: t("bookingDetail") };
 }
 
-const NOTICES = ["cancelled", "reviewed"] as const;
+const NOTICES = ["cancelled", "reviewed", "paid"] as const;
 
 export default async function BookingDetailPage({ params, searchParams }: PageProps<"/[locale]/account/bookings/[id]">) {
   const user = await requireUser();
@@ -32,6 +34,8 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
   const [t, tc, locale] = await Promise.all([getTranslations("account.detail"), getTranslations("common"), getLocale()]);
   const ta = await getTranslations("account");
   const notice = NOTICES.find((n) => n === noticeKey) ? t(`notices.${noticeKey as (typeof NOTICES)[number]}`) : undefined;
+  // Accepted requests that weren't paid in time are cancelled when they're next looked at (and by the daily cron).
+  await lapseUnpaidBookings({ ownerId: user.id });
   const booking = await db.booking.findUnique({
     where: { id },
     include: {
@@ -55,7 +59,7 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
   const money = (cents: number) => formatMoney(cents, { exact: true, locale });
   const canCancel = allowedTransitions(booking.status, "OWNER").includes("CANCELLED");
   const hoursToStart = hoursUntil(booking.startAt);
-  const firstName = booking.sitter.displayName.split(" ")[0];
+  const firstName = publicFirstName(booking.sitter.displayName);
   const serviceActive = booking.service.active && booking.sitter.status === "ACTIVE";
   const members = booking.seriesId ? await seriesMembers(booking.seriesId) : [];
   const position = members.findIndex((m) => m.id === booking.id) + 1;
@@ -66,9 +70,20 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
   const pets = bookingPets(booking);
   const names = petNames(pets.map((p) => p.name), locale);
 
+  // Request-first: pay for every accepted occurrence of a series at once (the pay page sums them).
+  const awaitingPayment = booking.status === "ACCEPTED" && !!booking.paymentDueAt;
+  const payable = awaitingPayment ? (members.length > 1 ? members.filter((m) => m.status === "ACCEPTED") : [booking]) : [];
+  const payTotal = payable.reduce((n, m) => n + m.totalCents, 0);
+  const dueLabel = booking.paymentDueAt ? formatDateTime(booking.paymentDueAt, tz, locale) : "";
+
   const timeline: { icon: string; label: string; at: Date | null; tone: "done" | "bad" }[] = [
     { icon: "send", label: t("timeline.requested"), at: booking.createdAt, tone: "done" },
-    ...(booking.confirmedAt ? [{ icon: "check_circle", label: t("timeline.confirmedBy", { name: firstName }), at: booking.confirmedAt, tone: "done" as const }] : []),
+    ...(booking.acceptedAt ? [{ icon: "thumb_up", label: t("timeline.acceptedBy", { name: firstName }), at: booking.acceptedAt, tone: "done" as const }] : []),
+    ...(booking.paidAt
+      ? [{ icon: "check_circle", label: t("timeline.paid"), at: booking.paidAt, tone: "done" as const }]
+      : booking.confirmedAt
+        ? [{ icon: "check_circle", label: t("timeline.confirmedBy", { name: firstName }), at: booking.confirmedAt, tone: "done" as const }]
+        : []),
     ...(booking.completedAt ? [{ icon: "task_alt", label: t("timeline.completed"), at: booking.completedAt, tone: "done" as const }] : []),
     ...(booking.status === "DECLINED" ? [{ icon: "block", label: t("timeline.declinedBy", { name: firstName }), at: booking.updatedAt, tone: "bad" as const }] : []),
     ...(booking.status === "CANCELLED"
@@ -78,7 +93,9 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
             label:
               booking.cancelledBy === "OWNER"
                 ? t("timeline.cancelledByYou")
-                : booking.cancelledBy === "SITTER"
+                : booking.cancelledBy === "SYSTEM"
+                  ? t("timeline.lapsed")
+                  : booking.cancelledBy === "SITTER"
                   ? t("timeline.cancelledBy", { name: firstName })
                   : t("timeline.cancelledBySupport"),
             at: booking.cancelledAt,
@@ -91,7 +108,9 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
   const nextStep =
     booking.status === "PENDING"
       ? t("next.pending", { name: firstName })
-      : booking.status === "CONFIRMED"
+      : booking.status === "ACCEPTED"
+        ? t("next.accepted", { time: dueLabel })
+        : booking.status === "CONFIRMED"
         ? hoursToStart > 0
           ? t("next.upcoming")
           : t("next.inProgress", { name: firstName })
@@ -103,7 +122,7 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
     { icon: "diversity_1", label: t("care.otherAnimals"), value: booking.otherAnimalsReaction },
     { icon: "restaurant", label: t("care.feeding"), value: booking.feedingRules },
     { icon: "sticky_note_2", label: t("care.notes"), value: booking.notes },
-    { icon: "my_location", label: t("care.gps"), value: booking.gpsUpdates ? t("care.gpsOn") : t("care.gpsOff") },
+    { icon: "chat", label: t("care.gps"), value: booking.gpsUpdates ? t("care.gpsOn") : t("care.gpsOff") },
     {
       icon: "emergency",
       label: t("care.emergency"),
@@ -126,7 +145,8 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
             cents: booking.subtotalCents,
           },
         ]),
-    { label: t("price.protection"), cents: booking.protectionFeeCents },
+    // Legacy WagShield fee: only on older bookings that were charged one.
+    ...(booking.protectionFeeCents > 0 ? [{ label: t("price.protection"), cents: booking.protectionFeeCents }] : []),
     { label: t("price.serviceFee"), cents: booking.serviceFeeCents },
     ...(booking.discountCents > 0 ? [{ label: t("price.discount"), cents: -booking.discountCents }] : []),
     { label: t("price.tax"), cents: booking.taxCents },
@@ -168,11 +188,11 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
             <div className="flex items-center gap-space-md bg-surface-container-low rounded-xl p-space-md">
               <Link className="shrink-0" href={`/sitters/${booking.sitter.slug}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt={booking.sitter.displayName} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary" src={booking.sitter.avatarUrl} />
+                <img alt={publicName(booking.sitter.displayName)} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary" src={booking.sitter.avatarUrl} />
               </Link>
               <div className="flex-1 min-w-0">
                 <Link className="font-title-md text-title-md text-on-surface hover:text-primary truncate block" href={`/sitters/${booking.sitter.slug}`}>
-                  {booking.sitter.displayName}
+                  {publicName(booking.sitter.displayName)}
                 </Link>
                 <div className="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
                   <span className="text-tertiary-container font-bold">★ {formatRating(booking.sitter.rating, locale)}</span>
@@ -211,7 +231,14 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
                 {
                   icon: "credit_card",
                   label: t("summary.payment"),
-                  value: booking.cardBrand && booking.cardLast4 ? t("summary.cardEnding", { brand: booking.cardBrand, last4: booking.cardLast4 }) : t("summary.cardOnFile"),
+                  value:
+                    booking.cardBrand && booking.cardLast4 && (booking.paidAt || booking.confirmedAt)
+                      ? t("summary.cardEnding", { brand: booking.cardBrand, last4: booking.cardLast4 })
+                      : awaitingPayment
+                        ? t("summary.dueBy", { time: dueLabel })
+                        : booking.status === "PENDING"
+                          ? t("summary.notCharged", { name: firstName })
+                          : t("summary.notPaid"),
                 },
               ].map((r) => (
                 <div className="flex items-start gap-space-sm" key={r.label}>
@@ -243,6 +270,15 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
               </div>
             )}
           </Card>
+
+          {/* Conversation with the sitter about this request */}
+          <BookingChat
+            otherFirstName={firstName}
+            ownerId={booking.ownerId}
+            sitterId={booking.sitter.id}
+            tz={tz}
+            viewerUserId={user.id}
+          />
 
           {/* Care instructions */}
           <Card className="pb-space-lg">
@@ -295,17 +331,32 @@ export default async function BookingDetailPage({ params, searchParams }: PagePr
 
         <div className="contents xl:flex xl:flex-col xl:gap-space-lg min-w-0 max-xl:[&>*]:order-4 max-xl:[&>*]:w-full">
           {/* Actions */}
+          {awaitingPayment && (
+            <Card className="max-xl:!order-1 p-space-lg flex flex-col gap-space-sm ring-2 ring-secondary/60">
+              <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">{t("pay.kicker")}</span>
+              <h2 className="font-title-lg text-title-lg text-on-surface">{t("pay.title", { name: firstName })}</h2>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">
+                {t.rich("pay.text", { time: dueLabel, b: (c) => <strong className="text-on-surface">{c}</strong> })}
+              </p>
+              <div className="flex items-baseline justify-between bg-surface-container-low rounded-xl px-space-md py-space-sm">
+                <span className="font-label-md text-label-md text-on-surface-variant">
+                  {payable.length > 1 ? t("pay.totalSeries", { count: payable.length }) : t("pay.total")}
+                </span>
+                <span className="font-headline-sm text-headline-sm text-primary font-extrabold">{money(payTotal)}</span>
+              </div>
+              <Link className={`${BTN.primary} w-full`} data-testid="pay-now" href={`/account/bookings/${booking.id}/pay`}>
+                <span className="material-symbols-outlined text-xl">lock</span>
+                {t("pay.button", { amount: money(payTotal) })}
+              </Link>
+            </Card>
+          )}
           <Card className="max-xl:!order-2 p-space-lg flex flex-col gap-space-sm">
-            {nextStep && (
+            {nextStep && !awaitingPayment && (
               <p className="flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface mb-space-xs">
                 <span className="material-symbols-outlined text-primary text-xl">schedule</span>
                 {nextStep}
               </p>
             )}
-            <Link className={`${BTN.sage} w-full`} href={`/messages/new?sitter=${booking.sitter.id}`}>
-              <span className="material-symbols-outlined text-xl">chat_bubble</span>
-              {t("actions.message", { name: firstName })}
-            </Link>
             {serviceActive && (
               <Link className={`${BTN.secondary} w-full`} href={`/book/${booking.sitter.slug}?service=${booking.serviceId}&pets=${pets.map((p) => p.id).join(",")}`}>
                 <span className="material-symbols-outlined text-xl">replay</span>

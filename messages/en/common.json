@@ -1,7 +1,7 @@
 {
   "meta": {
     "defaultTitle": "WagStays — Trusted Pet Sitters & Dog Walkers in Toronto",
-    "description": "Book verified, loving pet sitters and dog walkers near you in Toronto. Every sitter is reviewed by our team, with a free Meet & Greet and vet care coverage on every booking."
+    "description": "Book verified, loving sitters for overnight boarding and dog walking near you in Toronto. Every sitter is reviewed by our team, with a free Meet & Greet and clear prices before you book."
   },
   "nav": {
     "findSitter": "Find a Sitter",
@@ -56,17 +56,16 @@
     "ourServices": "Our Services",
     "services": {
       "dogWalking": "Dog Walking",
-      "catVisits": "Cat Visits",
+      "catVisits": "Home Visits",
       "boarding": "In-Home Boarding",
       "dayCare": "Doggy Day Care",
       "pricing": "How pricing works"
     },
     "safety": "Safety & Standards",
     "trust": {
-      "vetCover": "{amount} Vet Care Coverage",
-      "verified": "Verified Sitters",
-      "support": "24/7 Live Support",
-      "payments": "Secure Payments"
+      "verified": "Reviewed Sitters",
+      "support": "Support by Email",
+      "meetGreet": "Free Meet & Greet"
     },
     "newsletterTitle": "The Monthly Wag",
     "newsletterText": "Tips, care guides and exclusive offers — straight to your inbox.",
@@ -196,6 +195,7 @@
     "bookingStatus": {
       "DRAFT": "Draft",
       "PENDING": "Awaiting sitter",
+      "ACCEPTED": "Awaiting payment",
       "CONFIRMED": "Confirmed",
       "DECLINED": "Declined",
       "COMPLETED": "Completed",

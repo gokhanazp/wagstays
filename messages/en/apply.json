@@ -16,9 +16,9 @@
     "subtitle": "Join {city}'s most trusted pet care community. Choose your own hours, the pets you welcome and your rates — all on your terms.",
     "chips": {
       "free": "100% Free",
-      "coverage": "{amount} Coverage",
+      "meetGreet": "Meet Families First",
       "payouts": "Weekly Payouts",
-      "support": "24/7 Support"
+      "support": "Support by Email"
     },
     "newest": {
       "alt": "Megan R., a recently joined WagStays sitter, hugging a golden retriever and a ginger cat",
@@ -30,7 +30,7 @@
     "earningsTitle": "Estimated Monthly Earnings",
     "live": "Live",
     "commission": "Industry-low commission: <b>just 15%</b>",
-    "vetCare": "Every booking includes <b>{coverage} WagShield vet care</b>",
+    "meetGreet": "Meet every family first at a <b>free Meet & Greet</b>",
     "approvalTitle": "How Approval Works",
     "approval": {
       "review": {
@@ -38,7 +38,7 @@
         "text": "Our safety team verifies your details within 12 hours."
       },
       "meet": {
-        "title": "15-Minute Video Meet & Greet",
+        "title": "15-Minute Meet & Greet by Phone",
         "text": "We chat about your love for animals and how you'd handle emergencies."
       },
       "live": {
@@ -58,7 +58,7 @@
       },
       "wrong": {
         "q": "What if something goes wrong?",
-        "a": "Our 24/7 on-call emergency vet line and up to {coverage} in WagShield vet care coverage per booking have your back. You're never on your own."
+        "a": "Message the pet parent right away and email our Sitter Support team: we follow up on every report. In a medical emergency, take the pet to the nearest emergency vet clinic using the contacts the pet parent shared with you."
       }
     },
     "support": {
@@ -123,14 +123,30 @@
       "title": "Services You'll Offer & Pricing",
       "text": "You can change these anytime. Suggested market rates for your area are filled in.",
       "badge": "Set Your Rates",
-      "dropInTitle": "Cat & Home Visits",
+      "dropInTitle": "Home Visits",
       "offerAria": "Offer {service}",
       "rateAria": "{service} rate in dollars",
       "types": {
-        "DOG_WALKING": { "blurb": "45–60 min brisk walk", "rateLabel": "Hourly Base Rate:", "unit": "/hour" },
-        "BOARDING": { "blurb": "Overnight stays in your home", "rateLabel": "Nightly Base Rate:", "unit": "/night" },
-        "DROP_IN": { "blurb": "Food, litter & 30–40 min of play", "rateLabel": "Per-Visit Rate:", "unit": "/visit" },
-        "DAY_CARE": { "blurb": "8:30 AM – 6:30 PM", "rateLabel": "Daily Base Rate:", "unit": "/day" }
+        "DOG_WALKING": {
+          "blurb": "45–60 min brisk walk",
+          "rateLabel": "Hourly Base Rate:",
+          "unit": "/hour"
+        },
+        "BOARDING": {
+          "blurb": "Overnight stays in your home",
+          "rateLabel": "Nightly Base Rate:",
+          "unit": "/night"
+        },
+        "DROP_IN": {
+          "blurb": "Food, fresh water & 30–40 min of play",
+          "rateLabel": "Per-Visit Rate:",
+          "unit": "/visit"
+        },
+        "DAY_CARE": {
+          "blurb": "8:30 AM – 6:30 PM",
+          "rateLabel": "Daily Base Rate:",
+          "unit": "/day"
+        }
       }
     },
     "experience": {
@@ -158,10 +174,22 @@
       "giantExample": " (Great Dane, etc.)",
       "certsTitle": "Special Skills & Certifications",
       "certs": {
-        "certFirstAid": { "title": "Vet / Pet First Aid & CPR Certificate", "blurb": "Know exactly what to do in an emergency" },
-        "certMedication": { "title": "Oral & Liquid Medication", "blurb": "For pets on a regular medication routine" },
-        "certPuppy": { "title": "Puppy & Kitten Care Specialist", "blurb": "House-training and high-energy handling" },
-        "certBehaviour": { "title": "Behaviour / Reactive Dog Training", "blurb": "Working with anxious or reactive pets" }
+        "certFirstAid": {
+          "title": "Pet First Aid & CPR Certificate",
+          "blurb": "Know exactly what to do in an emergency"
+        },
+        "certMedication": {
+          "title": "Oral & Liquid Medication",
+          "blurb": "For pets on a regular medication routine"
+        },
+        "certPuppy": {
+          "title": "Puppy & Kitten Care Specialist",
+          "blurb": "House-training and high-energy handling"
+        },
+        "certBehaviour": {
+          "title": "Behaviour / Reactive Dog Training",
+          "blurb": "Working with anxious or reactive pets"
+        }
       }
     },
     "home": {
@@ -169,9 +197,18 @@
       "text": "For boarding and day care especially, the details of your home matter a lot to pet parents.",
       "whereTitle": "Where Pets Will Stay",
       "types": {
-        "HOUSE_WITH_YARD": { "title": "House with Yard", "blurb": "Private space with secure fencing" },
-        "APARTMENT": { "title": "Apartment", "blurb": "Spacious living room, elevator building" },
-        "CONDO_BALCONY": { "title": "Condo with Netted Balcony", "blurb": "Cat-safe balcony netting installed" }
+        "HOUSE_WITH_YARD": {
+          "title": "House with Yard",
+          "blurb": "Private space with secure fencing"
+        },
+        "APARTMENT": {
+          "title": "Apartment",
+          "blurb": "Spacious living room, elevator building"
+        },
+        "CONDO_BALCONY": {
+          "title": "Condo with Netted Balcony",
+          "blurb": "Cat-safe balcony netting installed"
+        }
       },
       "safetyTitle": "Home Safety & Suitability",
       "criteria": {
@@ -200,7 +237,7 @@
       "title": "Introduce Yourself (Bio)",
       "text": "Pet parents read this part of your profile first. The warmer and more detailed it is, the faster you'll land your first booking.",
       "aria": "Your bio",
-      "placeholder": "e.g. Hi! I grew up with cats and dogs and have been caring for my neighbours' pets for six years. I have a calm, fully vaccinated tabby at home, I send photo and video updates every day, and I'm careful with special diets and medication routines…",
+      "placeholder": "e.g. Hi! I grew up with cats and dogs and have been caring for my neighbours' pets for six years. I have a calm, fully vaccinated tabby at home, I send updates by message every day, and I'm careful with special diets and medication routines…",
       "great": "Great bio — pet parents will love it!",
       "aim": "Aim for at least {min} characters",
       "more": "{count} more characters to go",
@@ -284,7 +321,7 @@
     "picker": {
       "booked": "Booked: <b>{label}</b>",
       "change": "Change time",
-      "emailNote": "We'll email you a Google Meet link and a reminder 30 minutes before.",
+      "emailNote": "We'll call you at the phone number on your application. Prefer to meet in person? Just reply to our confirmation email.",
       "suggested": "Suggested times for tomorrow:",
       "keep": "Keep current time",
       "another": "Need another time?",
@@ -356,8 +393,8 @@
       "docs": "{count}/2 documents uploaded"
     },
     "step2": {
-      "title": "2. 15-Minute Online Meet & Greet",
-      "text": "Have a short, friendly Google Meet chat with our WagStays community coordinator and ask anything you're curious about."
+      "title": "2. 15-Minute Meet & Greet",
+      "text": "Have a short, friendly chat with our WagStays community coordinator by phone (or in person, if you prefer) and ask anything you're curious about."
     },
     "step3": {
       "title": "3. WagStays Badge & Profile Activation",
@@ -379,7 +416,7 @@
       "target": "Target monthly earnings",
       "sessions": "With ~14 sessions a week",
       "perMonth": "/ month",
-      "coverage": "Every service is covered by up to {amount} in WagShield vet care."
+      "meetGreet": "Pet parents can meet you at a free Meet & Greet before their first booking."
     },
     "community": {
       "activeSitters": "1,200+ Active Sitters",
@@ -393,8 +430,8 @@
         "duration": "15 min",
         "points": "+100 profile points",
         "title": "Wag Academy: Behaviour Basics & First Aid Guide",
-        "text": "A short video series on managing leash tension, first contact with shy dogs and handling emergencies.",
-        "cta": "Watch the Lessons"
+        "text": "A short written guide to managing leash tension, first contact with shy dogs and handling emergencies.",
+        "cta": "Read the Guide"
       },
       "community": {
         "badge": "Community",

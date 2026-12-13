@@ -8,7 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { BTN, Card, CardHeader, StatusChip, formatDateTime } from "@/components/ui";
 import { requireSitter } from "@/lib/auth";
-import { allowedTransitions } from "@/lib/booking-lifecycle";
+import { allowedTransitions, lapseUnpaidBookings } from "@/lib/booking-lifecycle";
+import { BookingChat } from "@/components/booking/BookingChat";
 import { BOOKING_STATUS_LABELS, type BookingStatus } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
@@ -44,6 +45,8 @@ async function Row({ icon, label, value }: { icon: string; label: string; value?
 export default async function SitterBookingDetailPage({ params }: PageProps<"/[locale]/sitter/bookings/[id]">) {
   const { profile } = await requireSitter();
   const { id } = await params;
+  // Accepted requests that weren't paid in time are cancelled when they're next looked at.
+  await lapseUnpaidBookings({ sitterId: profile.id });
   const b = await db.booking.findFirst({
     // Scoped to the signed-in sitter: someone else's booking id is a 404.
     where: { id, sitterId: profile.id },
@@ -62,7 +65,8 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
   const statusKey = (s: string) => (s in BOOKING_STATUS_LABELS ? s : "DRAFT") as BookingStatus;
   const status = BOOKING_STATUS_LABELS[statusKey(b.status)];
   const statusLabel = (s: string) => tc(`enums.bookingStatus.${statusKey(s)}`);
-  const actorLabel = (a: string | null) => (a === "OWNER" || a === "SITTER" || a === "ADMIN" ? tr(`actor.${a}`) : (a ?? "").toLowerCase() || "—");
+  const actorLabel = (a: string | null) => (a === "OWNER" || a === "SITTER" || a === "ADMIN" || a === "SYSTEM" ? tr(`actor.${a}`) : (a ?? "").toLowerCase() || "—");
+  // Privacy: the meeting address and emergency / vet contacts are shared only once the pet parent has paid.
   const contactsVisible = b.status === "CONFIRMED" || b.status === "COMPLETED";
   const pet = b.pet;
   const pets = bookingPets(b);
@@ -73,7 +77,7 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
   const now = new Date();
   const members = b.seriesId ? await seriesMembers(b.seriesId) : [];
   const position = members.findIndex((m) => m.id === b.id) + 1;
-  const later = members.filter((m) => m.startAt >= b.startAt && (m.status === "PENDING" || m.status === "CONFIRMED"));
+  const later = members.filter((m) => m.startAt >= b.startAt && (m.status === "PENDING" || m.status === "ACCEPTED" || m.status === "CONFIRMED"));
   const pendingInSeries = members.filter((m) => m.status === "PENDING" && m.startAt > now);
 
   return (
@@ -103,6 +107,12 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
                 b: (c) => <span className="font-semibold text-on-surface">{c}</span>,
               })}
             </p>
+            {b.status === "ACCEPTED" && b.paymentDueAt && (
+              <p className="self-start flex items-center gap-space-xs rounded-xl bg-tertiary-fixed/50 px-space-md py-space-xs font-body-sm text-body-sm text-on-surface" data-testid="awaiting-payment">
+                <span className="material-symbols-outlined text-lg text-tertiary">hourglass_top</span>
+                {tr("booking.awaitingPayment", { name: b.owner.firstName, time: formatDateTime(b.paymentDueAt, tz, locale) })}
+              </p>
+            )}
             <OwnerReputation ownerId={b.owner.id} />
             {pets.length > 1 && (
               <PetChips
@@ -138,7 +148,7 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
               ) : (
                 b.recurringWeekly && <StatusChip icon="repeat">{tr("booking.repeatsWeekly")}</StatusChip>
               )}
-              {b.gpsUpdates && <StatusChip icon="my_location">{tr("booking.gpsOn")}</StatusChip>}
+              {b.gpsUpdates && <StatusChip icon="chat">{tr("booking.gpsOn")}</StatusChip>}
             </div>
           </div>
           <div className="flex md:flex-col items-center md:items-end justify-between gap-space-xs p-space-md rounded-2xl bg-surface-container-low md:min-w-[160px]">
@@ -157,10 +167,6 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
         </div>
 
         <div className="flex flex-wrap gap-space-sm">
-          <Link className={BTN.secondary} href={`/messages/new?owner=${b.owner.id}`}>
-            <span className="material-symbols-outlined text-lg">chat_bubble</span>
-            {tr("booking.message", { name: b.owner.firstName })}
-          </Link>
           <Link className={`${BTN.ghost} text-on-surface-variant`} href={`/account/support/new?booking=${b.id}`}>
             <span className="material-symbols-outlined text-lg">flag</span>
             {tr("booking.reportProblem")}
@@ -218,6 +224,9 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
         )}
       </Card>
 
+      {/* Conversation with the pet parent about this request */}
+      <BookingChat otherFirstName={b.owner.firstName} ownerId={b.owner.id} sitterId={profile.id} tz={tz} viewerUserId={profile.userId} />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-space-lg items-start">
         <div className="flex flex-col gap-space-lg">
           {pets.map((pet) => (
@@ -265,7 +274,11 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
         <Card className="pb-space-md">
           <CardHeader icon="assignment" title={tr("booking.care")} />
           <div className="px-space-lg pt-space-sm flex flex-col">
-            <Row icon="location_on" label={tr("booking.meetingAddress")} value={b.meetingAddress} />
+            <Row
+              icon="location_on"
+              label={tr("booking.meetingAddress")}
+              value={contactsVisible ? b.meetingAddress : <span className="text-on-surface-variant">{tr("booking.sharedAfterPayment")}</span>}
+            />
             <Row icon="pets" label={tr("booking.leash")} value={b.leashPreference} />
             <Row icon="diversity_1" label={tr("booking.otherAnimals")} value={b.otherAnimalsReaction} />
             <Row icon="restaurant" label={tr("booking.feeding")} value={b.feedingRules} />
@@ -306,8 +319,8 @@ export default async function SitterBookingDetailPage({ params }: PageProps<"/[l
             ) : (
               <p className="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
                 <span className="material-symbols-outlined text-xl text-secondary">lock</span>
-                {b.status === "PENDING"
-                  ? tr("booking.contactsPending")
+                {b.status === "PENDING" || b.status === "ACCEPTED"
+                  ? tr("booking.contactsAfterPayment", { name: b.owner.firstName })
                   : tr("booking.contactsHidden")}
               </p>
             )}

@@ -1,15 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "./db";
-import { SERVICE_FEE_CENTS, VET_COVERAGE_CENTS, WAGPOINTS_DISCOUNT_CENTS, WAGSHIELD_FEE_CENTS } from "./constants";
+import { SERVICE_FEE_BPS, WAGPOINTS_DISCOUNT_CENTS } from "./constants";
 import type { Fees } from "./pricing";
 
 const DEFAULTS = {
   id: "default",
-  wagShieldFeeCents: WAGSHIELD_FEE_CENTS,
-  serviceFeeCents: SERVICE_FEE_CENTS,
+  serviceFeeBps: SERVICE_FEE_BPS,
   wagPointsDiscountCents: WAGPOINTS_DISCOUNT_CENTS,
-  vetCoverageCents: VET_COVERAGE_CENTS,
 };
 
 /** Platform settings row (created on first read). Edited from /admin/settings. */
@@ -23,9 +21,7 @@ export const getPlatformSettings = cache(async () => {
 export async function getFees(): Promise<Fees> {
   const s = await getPlatformSettings();
   return {
-    wagShieldFeeCents: s.wagShieldFeeCents,
-    serviceFeeCents: s.serviceFeeCents,
+    serviceFeeBps: s.serviceFeeBps,
     wagPointsDiscountCents: s.wagPointsDiscountCents,
-    vetCoverageCents: s.vetCoverageCents,
   };
 }

@@ -1,7 +1,6 @@
 import { PET_KIND_META, normalizeKinds } from "@/lib/pets";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getFees } from "@/lib/settings";
 import { Link } from "@/i18n/navigation";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -93,7 +92,6 @@ async function StepBadge({ state, pendingLabel, label }: { state: StepState; pen
 }
 
 export default async function ApplicationSubmittedPage({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
-  const { vetCoverageCents } = await getFees();
   const [t, tc, locale] = await Promise.all([getTranslations("apply"), getTranslations("common"), getLocale()]);
   const { code } = await searchParams;
   const app = await loadApplication(Array.isArray(code) ? code[0] : code);
@@ -298,7 +296,7 @@ export default async function ApplicationSubmittedPage({ searchParams }: { searc
 
                 {/* STEP 2: Meet & Greet */}
                 <div id={PICKER_ID} className={`${CARD_RAISED} scroll-mt-28`}>
-                  <StepNode state={s2} icon="video_camera_front" />
+                  <StepNode state={s2} icon="handshake" />
                   <div className="flex-1 min-w-0 flex flex-col gap-space-sm pb-space-sm">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <h3 className="font-title-md text-title-md text-on-surface">{t("submitted.step2.title")}</h3>
@@ -444,10 +442,10 @@ export default async function ApplicationSubmittedPage({ searchParams }: { searc
                 </div>
                 <div className="p-space-sm rounded-xl bg-surface-container flex items-center gap-space-xs text-on-surface-variant">
                   <span className="material-symbols-outlined text-primary text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    shield
+                    handshake
                   </span>
                   <span className="font-body-sm text-body-sm">
-                    {t("submitted.summary.coverage", { amount: formatMoney(vetCoverageCents, { locale }) })}
+                    {t("submitted.summary.meetGreet")}
                   </span>
                 </div>
               </div>
@@ -499,7 +497,7 @@ export default async function ApplicationSubmittedPage({ searchParams }: { searc
                   className="w-full py-2.5 px-space-md rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-label-md text-label-md transition-all flex items-center justify-center gap-1.5"
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-base">play_circle</span>
+                  <span className="material-symbols-outlined text-base">menu_book</span>
                   <span>{t("submitted.wait.academy.cta")}</span>
                 </button>
               </div>

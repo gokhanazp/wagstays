@@ -34,10 +34,8 @@
     "baseTitle": "Prix du gardien",
     "baseBody": "Le tarif de {name}: {price} par {per} pour un {pet}. C'est le gardien qui fixe ce prix.",
     "baseBodyTimes": "Le tarif de {name}: {price} par {per} pour un {pet}, multiplié par {units}. C'est le gardien qui fixe ce prix.",
-    "wagShieldTitle": "Couverture vétérinaire WagShield",
-    "wagShieldBody": "Un montant fixe de {fee} par réservation. Si votre animal se blesse ou tombe malade pendant la réservation, les soins vétérinaires d'urgence sont couverts jusqu'à {cover}.",
     "serviceFeeTitle": "Frais de service WagStays",
-    "serviceFeeBody": "Un montant fixe de {fee} par réservation, pas un pourcentage. Ces frais couvrent les paiements sécurisés, la vérification des gardiens et le soutien.",
+    "serviceFeeBody": "{pct} du prix du gardien, ajoutés à votre total. Ces frais financent les paiements sécurisés, la vérification des gardiens et le soutien. Le gardien reçoit son plein prix.",
     "taxTitle": "{label} {pct} %",
     "taxBodyOntarioHst": "La taxe de vente harmonisée de l'Ontario ({pct} %), appliquée au prix du gardien et aux frais ci-dessus (après toute réduction WagPoints).",
     "taxBodyOntario": "La taxe de vente de l'Ontario ({pct} %), appliquée au prix du gardien et aux frais ci-dessus (après toute réduction WagPoints).",
@@ -86,7 +84,7 @@
   },
   "availability": {
     "away": "Le gardien est absent le {day}.",
-    "closed": "Le gardien n'est pas disponible le {weekday}.",
+    "closedDay": "Le gardien n'est pas disponible le {day}.",
     "invalidDate": "Veuillez choisir une date valide.",
     "past": "Cette date est déjà passée — veuillez choisir un autre jour.",
     "outsideHours": "{range} est en dehors des heures du gardien le {day}.",
@@ -140,7 +138,8 @@
       "GIANT": "chiens géants"
     },
     "dogsOnly": "La promenade est réservée aux chiens",
-    "and": "{first} et {last}"
+    "and": "{first} et {last}",
+    "closedKind": "Les réservations pour les {kinds} ne sont pas encore ouvertes sur WagStays"
   },
   "readiness": {
     "phoneDone": "Numéro de téléphone ajouté",
@@ -186,13 +185,13 @@
     "takesMax": "{name} accepte au plus {max} animaux par réservation pour ce service"
   },
   "checkout": {
-    "metaTitle": "Réservation et consignes de soins",
+    "metaTitle": "Demande de réservation",
     "header": {
-      "secure": "Réservation sécurisée",
-      "title": "Réservation et consignes de soins",
+      "secure": "Demande de réservation",
+      "title": "Demande de réservation",
       "stepDate": "Date et heure",
       "stepPets": "Animaux et consignes",
-      "stepPayment": "Paiement"
+      "stepRequest": "Envoyer la demande"
     },
     "schedule": {
       "dropOffPickUp": "Arrivée {time} · Départ {time}",
@@ -320,10 +319,8 @@
       "perVisitSeries": "Par visite · {weeks} occurrences hebdomadaires",
       "petsCount": "{count, plural, one {# animal} other {# animaux}} · {names}",
       "firstLine": "{units} × {service}",
-      "wagShield": "Protection vétérinaire WagShield",
-      "serviceFee": "Frais de service de la plateforme",
+      "serviceFee": "Frais de service WagStays ({pct})",
       "discount": "Réduction WagPoints",
-      "discountFirst": "Réduction WagPoints (première visite)",
       "tax": "{label} ({pct} %)",
       "firstBooking": "Première réservation",
       "firstVisit": "Première visite",
@@ -332,18 +329,30 @@
       "totalDue": "Total à payer",
       "seriesBookings": "{weeks} réservations hebdomadaires · {tax} incl.",
       "seriesVisits": "{weeks} visites hebdomadaires · {tax} incl.",
-      "inclTax": "{tax} et WagShield inclus",
+      "inclTax": "{tax} et frais de service inclus",
       "pricingLink": "Comment fonctionnent les prix",
       "processing": "Traitement…",
-      "pay": "Confirmer et payer ({total}) 🐾",
       "finishSteps": "Terminez les étapes « Avant votre première réservation » pour réserver.",
-      "terms": "En cliquant sur « Confirmer et payer », vous acceptez nos <link>conditions d'utilisation</link>.",
+      "terms": "En envoyant cette demande, vous acceptez nos <link>conditions d'utilisation</link>.",
       "moneyBack": "Garantie de remboursement à 100 %",
-      "vetCoverage": "Jusqu'à {amount} de soins vétérinaires d'urgence",
-      "support": "Soutien aux propriétaires 24 h/24, 7 j/7",
       "donate": "Chaque réservation nous aide à offrir un abri et de la nourriture à un animal de refuge.",
-      "stickyTotal": "Total à payer",
-      "reviewPay": "Vérifier et payer"
+      "stickyTotal": "Total estimé",
+      "serviceFeeStored": "Frais de service",
+      "legacyProtection": "Frais de protection",
+      "estimatedTotal": "Total estimé",
+      "send": "Envoyer la demande à {name} 🐾",
+      "sending": "Envoi…",
+      "notCharged": "<b>Aucun paiement</b> tant que {name} n'a pas accepté.",
+      "reviewSend": "Vérifier et envoyer"
+    },
+    "request": {
+      "title": "La suite",
+      "sendTitle": "Vous envoyez votre demande",
+      "sendText": "C'est gratuit. {name} reçoit vos dates, vos animaux et vos consignes.",
+      "chatTitle": "{name} répond — écrivez-vous en tout temps",
+      "chatText": "Posez vos questions ou planifiez une rencontre préalable dans la conversation de votre réservation.",
+      "payTitle": "Payez quand {name} accepte",
+      "payText": "Vous aurez 24 heures pour payer. Votre réservation est confirmée dès le paiement."
     }
   },
   "readinessChecklist": {
@@ -354,11 +363,11 @@
     "phone": "Numéro de téléphone"
   },
   "confirmed": {
-    "metaTitle": "Réservation demandée",
-    "requested": "Réservation demandée · {ref}",
-    "allSet": "C'est fait, {name}! 🐾",
-    "sent": "Nous avons envoyé votre demande à {sitter}. Votre carte ne sera débitée qu'une fois la réservation confirmée par {first} — les fonds sont conservés en toute sécurité jusqu'après la réservation.",
-    "awaiting": "En attente de confirmation",
+    "metaTitle": "Demande envoyée",
+    "requested": "Demande envoyée · {ref}",
+    "allSet": "Demande envoyée, {name}! 🐾",
+    "sent": "Nous avons envoyé votre demande à {sitter}. Aucun paiement avant que {first} accepte — vous aurez ensuite 24 heures pour payer. Vous pouvez écrire à {first} depuis la page de votre réservation.",
+    "awaiting": "En attente de réponse",
     "service": "Service",
     "pets": "{count} animaux",
     "pet": "Animal",
@@ -368,7 +377,6 @@
     "address": "Adresse de rencontre",
     "payment": "Paiement",
     "card": "{brand} se terminant par {last4}",
-    "cardOnFile": "Carte enregistrée",
     "firstOfSeries": "Première de {count} réservations hebdomadaires",
     "firstBooking": "Première réservation",
     "total": "Total",
@@ -377,7 +385,8 @@
     "allWeeks": "Les {count} semaines",
     "backHome": "Retour à l'accueil",
     "viewSitter": "Voir le gardien",
-    "viewBookings": "Voir mes réservations"
+    "viewBookings": "Voir la demande",
+    "notCharged": "Rien n'est débité — vous paierez quand {first} acceptera"
   },
   "priceDetails": {
     "title": "Détails du prix",
@@ -420,6 +429,27 @@
     "noPending": "Il ne reste aucune demande en attente dans cette série.",
     "accepted": "{count, plural, one {# réservation hebdomadaire acceptée.} other {# réservations hebdomadaires acceptées.}}",
     "couldntAccept": "Impossible d'accepter ces réservations.",
-    "cancelled": "{count, plural, one {# réservation hebdomadaire annulée.} other {# réservations hebdomadaires annulées.}}"
+    "cancelled": "{count, plural, one {# réservation hebdomadaire annulée.} other {# réservations hebdomadaires annulées.}}",
+    "alreadyPaid": "Cette réservation est déjà payée.",
+    "notPayable": "Cette demande ne peut pas être payée pour le moment — elle a peut-être expiré. Actualisez la page pour voir son statut."
+  },
+  "chat": {
+    "opening": "{meet, select, yes {🤝 Demande de rencontre préalable} other {📅 Demande de réservation}} · {service} · {dates}{weeks, plural, =1 {} other { · # semaines}} · {pets}",
+    "title": "Discuter avec {name}",
+    "subtitle": "À propos de cette demande. Les messages s'affichent aussi dans votre boîte de réception.",
+    "openAll": "Voir les {count} messages",
+    "none": "Aucune conversation pour l'instant."
+  },
+  "pay": {
+    "metaTitle": "Payer votre réservation",
+    "back": "Retour à la réservation",
+    "title": "Payez pour confirmer votre réservation",
+    "intro": "{name} a accepté votre demande : {service} pour {pets} — {when}.",
+    "due": "Payez d'ici le {time} pour garder votre réservation",
+    "summary": "Récapitulatif du prix",
+    "summarySeries": "Récapitulatif · {count} réservations hebdomadaires",
+    "sitterPrice": "Tarif du gardien ({name})",
+    "button": "Payer {total} et confirmer",
+    "terms": "En payant, vous acceptez nos conditions d'utilisation et notre politique d'annulation."
   }
 }

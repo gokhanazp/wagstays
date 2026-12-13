@@ -7,6 +7,8 @@ import { PET_KINDS, PET_KIND_META, type PetKind } from "@/lib/pets";
 /**
  * Multi-select chips for PET_KINDS. Renders one checkbox per kind named `name` (FormData.getAll(name)).
  * `locked` kinds can't be unticked (e.g. DOG while Dog Walking is offered) and show `lockedHint`.
+ * `allowed` limits the chips to these kinds (the kinds open on the platform, getEnabledPetKinds()); default: all.
+ * `closed` kinds are still shown but get `closedLabel` appended (admin: "Cat (closed)").
  */
 export function PetKindPicker({
   name = "kinds",
@@ -15,6 +17,9 @@ export function PetKindPicker({
   onChange,
   locked = [],
   lockedHint,
+  allowed,
+  closed = [],
+  closedLabel,
 }: {
   name?: string;
   defaultValue?: readonly string[];
@@ -22,6 +27,9 @@ export function PetKindPicker({
   onChange?: (kinds: PetKind[]) => void;
   locked?: readonly string[];
   lockedHint?: string;
+  allowed?: readonly string[];
+  closed?: readonly string[];
+  closedLabel?: string;
 }) {
   const tc = useTranslations("common");
   const [inner, setInner] = useState<string[]>(() => [...(defaultValue ?? [])]);
@@ -34,7 +42,7 @@ export function PetKindPicker({
   const on = "has-[:checked]:bg-[#EBF3EF] has-[:checked]:text-primary has-[:checked]:border-primary-container";
   return (
     <div className="flex flex-wrap gap-space-xs">
-      {PET_KINDS.map((k) => {
+      {PET_KINDS.filter((k) => !allowed || allowed.includes(k)).map((k) => {
         const isLocked = locked.includes(k) && selected.includes(k);
         return (
           <label
@@ -59,6 +67,7 @@ export function PetKindPicker({
               {selected.includes(k) ? (isLocked ? "lock" : "check") : PET_KIND_META[k].icon}
             </span>
             {tc(`enums.petKind.${k}`)}
+            {closedLabel && closed.includes(k) && <span className="opacity-70">{closedLabel}</span>}
           </label>
         );
       })}

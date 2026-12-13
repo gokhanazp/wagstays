@@ -1,23 +1,24 @@
 {
   "meta": {
     "title": "WagStays — Gardiens d'animaux et promeneurs de chiens de confiance à Toronto",
-    "description": "Réservez des gardiens d'animaux et des promeneurs de chiens vérifiés et attentionnés près de chez vous à Toronto. Chaque gardien est examiné par notre équipe, avec une rencontre préalable gratuite et une couverture vétérinaire à chaque réservation."
+    "description": "Réservez des gardiens vérifiés et attentionnés pour la pension de nuit et la promenade de chiens près de chez vous à Toronto. Chaque gardien est examiné par notre équipe, avec une rencontre préalable gratuite et des prix clairs avant de réserver."
   },
   "hero": {
     "badge": "La plateforme de soins pour animaux préférée de {city}",
     "titleLine1": "Pour votre meilleur ami à poil",
     "titleLine2": "Des gardiens attentionnés",
     "titleLine3": "et de confiance, tout près",
-    "intro": "Des amoureux des animaux vérifiés dans votre quartier, des promeneurs de chiens professionnels et une assistance vétérinaire d'urgence gratuite 24 h/24, 7 j/7, pour voyager l'esprit tranquille pendant que votre animal est entre de bonnes mains.",
+    "intro": "Des amoureux des animaux de votre quartier pour la pension de nuit et les promenades, chacun examiné par notre équipe. Commencez par une rencontre préalable gratuite, voyez des prix clairs avant de réserver et recevez des nouvelles par message, pour voyager l'esprit tranquille.",
     "avatarAlt1": "Gardienne WagStays tenant un chaton tigré",
     "avatarAlt2": "Gardienne WagStays avec un golden retriever",
     "avatarAlt3": "Gardienne WagStays avec deux petits chiens",
     "parents": "+{count}k",
     "rating": "{rating} / {max}",
     "bookings": "Plus de {count} réservations réussies",
-    "photoAlt": "Un golden retriever joyeux joue à la balle avec un promeneur dans un parc ensoleillé",
-    "vetCovered": "Soins vétérinaires couverts",
-    "sampleWalk": "Promenade de l'après-midi réservée",
+    "photoAlt": "Un golden retriever joyeux joue à la balle avec son gardien dans un parc ensoleillé",
+    "meetGreetBadge": "Rencontre préalable gratuite",
+    "sampleStay": "Séjour de fin de semaine réservé",
+    "sampleNights": "{count, plural, one {# nuit} other {# nuits}}",
     "example": "Exemple",
     "reviewedTitle": "Chaque gardien est examiné par notre équipe",
     "reviewedText": "Candidature, documents et rencontre préalable avant d'accepter des réservations."
@@ -40,7 +41,7 @@
     "addPet": "Ajouter un animal",
     "submit": "Trouver un gardien 🐾",
     "trustVerified": "Chaque gardien examiné par notre équipe",
-    "trustVet": "Couverture vétérinaire WagShield gratuite jusqu'à {amount}",
+    "trustMeetGreet": "Rencontre préalable gratuite avant de réserver",
     "trustUpdates": "Des nouvelles de votre gardien par message",
     "addDates": "Ajouter des dates"
   },
@@ -57,7 +58,7 @@
     },
     "cards": {
       "DOG_WALKING": {
-        "eyebrow": "Le plus populaire",
+        "eyebrow": "Exercice quotidien",
         "title": "Promenade de chiens",
         "body": "Promenades individuelles avec pauses pipi, eau fraîche et plein d'aventures à renifler — votre promeneur vous donne des nouvelles par message.",
         "chip1": "30 / 60 min",
@@ -65,7 +66,7 @@
         "chip3": "Promenades solo"
       },
       "BOARDING": {
-        "eyebrow": "Séjours sans cage",
+        "eyebrow": "Le plus populaire",
         "title": "Pension de nuit",
         "body": "Pendant votre absence, votre animal séjourne dans le foyer douillet d'un gardien: sans cage, choyé et traité comme un membre de la famille toute la nuit.",
         "chip1": "Foyer douillet",
@@ -73,12 +74,12 @@
         "chip3": "Régimes spéciaux"
       },
       "DROP_IN": {
-        "eyebrow": "Idéal pour les chats",
-        "title": "Visites et jeux pour chats",
-        "body": "Dans le confort de son propre foyer: nourriture, eau fraîche, nettoyage de la litière, brossage et 30 minutes de jeu au laser.",
+        "eyebrow": "Idéal pour les casaniers",
+        "title": "Visites et jeux à domicile",
+        "body": "Dans le confort de son propre foyer: nourriture, eau fraîche, pause pipi, câlins et 30 minutes de jeu.",
         "chip1": "Reste à la maison",
-        "chip2": "Nettoyage de litière",
-        "chip3": "Photos et vidéos"
+        "chip2": "Pause pipi",
+        "chip3": "Jeux"
       },
       "DAY_CARE": {
         "eyebrow": "Pour les jours de bureau",
@@ -127,22 +128,8 @@
       "body": "Votre gardien vous donne des nouvelles par message pendant la réservation, et vous êtes averti chaque fois qu'il écrit.",
       "chip": "Messages et notifications"
     },
-    "pricingNote": "Des prix clairs, sans surprise — le tarif du gardien, plus des frais fixes, la couverture vétérinaire WagShield et la TVH.",
+    "pricingNote": "Des prix clairs, sans surprise — le tarif du gardien, plus des frais de service et la TVH, le tout affiché avant de réserver.",
     "pricingLink": "Comment fonctionnent les prix"
-  },
-  "wagshield": {
-    "eyebrow": "🛡️ Une protection sans condition",
-    "title": "Tout est couvert avec la protection WagShield",
-    "text": "Pour nous, chaque animal fait partie de la famille. C'est pourquoi chaque réservation sur notre plateforme est automatiquement protégée par nos normes de sécurité les plus strictes.",
-    "learnMore": "En savoir plus sur nos normes de sécurité",
-    "vetTitle": "Couverture vétérinaire gratuite",
-    "vetText": "Si un imprévu survient pendant une réservation, nous couvrons jusqu'à {amount} en frais de traitement vétérinaire.",
-    "lineTitle": "Ligne vétérinaire d'urgence 24/7",
-    "lineText": "Vous ou votre gardien pouvez joindre notre ligne vidéo vétérinaire d'urgence d'un simple toucher, de jour comme de nuit.",
-    "vettingTitle": "Sélection rigoureuse des gardiens",
-    "vettingText": "Seuls 2 candidats sur 10 sont acceptés, après vérification de l'identité, visite du domicile et vérification des antécédents en vue d'un travail auprès de personnes vulnérables.",
-    "paymentsTitle": "Paiements retenus en sécurité",
-    "paymentsText": "Votre paiement est retenu en toute sécurité et versé au gardien seulement une fois le séjour terminé et confirmé par vous."
   },
   "testimonials": {
     "eyebrow": "De vrais avis, des animaux heureux",
@@ -156,7 +143,7 @@
     "title2": "Gagnez un revenu d'appoint comme gardien dans votre quartier!",
     "text": "Choisissez vos heures, les animaux que vous accueillez et vos propres tarifs. Passez vos journées avec des animaux adorables et gagnez <hl>{min} – {max}</hl> par mois.",
     "become": "Devenir gardien 🐾",
-    "video": "Comment devenir gardien (vidéo de 2 min)",
+    "howTo": "Comment devenir gardien",
     "photoAlt": "Une gardienne heureuse assise dans l'herbe avec trois chiens joueurs",
     "avg": "Moy. {amount}",
     "avgNote": "Revenus mensuels des gardiens actifs"

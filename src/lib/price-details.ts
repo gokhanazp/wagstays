@@ -8,7 +8,7 @@ import { formatMoney } from "./format";
 import { holidayName, holidaysForYear } from "./holidays";
 import { quantityLabel } from "./availability-core";
 import { petLimit, type PriceLine, type QuoteService } from "./quote";
-import type { Fees } from "./pricing";
+import { serviceFeePercent, type Fees } from "./pricing";
 
 export type DetailService = QuoteService & { unit: string; durationMins?: number | null; maxPetsPerBooking: number };
 
@@ -228,13 +228,9 @@ export function feeExplanations(fees: Fees, taxRateBps: number, taxLabel = "HST"
   const ontario = provinceCode?.toUpperCase() === "ON";
   const hst = taxLabel === "HST";
   return {
-    wagShield: {
-      title: t("price.wagShieldTitle"),
-      body: t("price.wagShieldBody", { fee: formatMoney(fees.wagShieldFeeCents, { exact: true, locale }), cover: formatMoney(fees.vetCoverageCents, { locale }) }),
-    },
     serviceFee: {
       title: t("price.serviceFeeTitle"),
-      body: t("price.serviceFeeBody", { fee: formatMoney(fees.serviceFeeCents, { exact: true, locale }) }),
+      body: t("price.serviceFeeBody", { pct: serviceFeePercent(fees.serviceFeeBps, locale) }),
     },
     tax: {
       title: t("price.taxTitle", { label: taxName(taxLabel, locale), pct }),

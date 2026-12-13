@@ -5,8 +5,8 @@
   },
   "page": {
     "liveArea": "Secteur actif: {city} / {hood}",
-    "guaranteeTitle": "Garantie de confiance 100 % WagStays",
-    "guaranteeText": "Chaque promenade et chaque séjour sont protégés par {amount} de couverture vétérinaire d'urgence WagShield.",
+    "guaranteeTitle": "Chaque gardien examiné par notre équipe",
+    "guaranteeText": "Demandez une rencontre préalable gratuite avant de réserver et écrivez à n'importe quel gardien pour poser vos questions.",
     "learnMore": "En savoir plus",
     "resultsTitle": "<hl>{count, plural, one {# gardien de confiance} other {# gardiens de confiance}}</hl> autour de {hood}",
     "list": "Liste",

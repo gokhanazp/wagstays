@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { formatMoney } from "@/lib/format";
 import { localeAlternates } from "@/lib/seo/site";
+import { serviceFeePercent } from "@/lib/pricing";
 import { getPlatformSettings } from "@/lib/settings";
 import { LegalDocument, type LegalSection } from "./_components/LegalDocument";
 
@@ -63,8 +63,7 @@ export default async function TermsPage() {
           <p>
             {t.rich("bookings.p1", {
               ...tags,
-              serviceFee: formatMoney(s.serviceFeeCents, { exact: true, locale }),
-              wagShieldFee: formatMoney(s.wagShieldFeeCents, { exact: true, locale }),
+              serviceFee: serviceFeePercent(s.serviceFeeBps, locale),
             })}
           </p>
           <p>{t("bookings.p2")}</p>
@@ -108,11 +107,6 @@ export default async function TermsPage() {
           <p>{t("messaging.p2")}</p>
         </>
       ),
-    },
-    {
-      id: "wagshield",
-      title: t("wagshield.title"),
-      body: <p>{t("wagshield.p1", { coverage: formatMoney(s.vetCoverageCents, { locale }) })}</p>,
     },
     {
       id: "liability",

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { PageHeader } from "@/components/ui";
 import { PetForm } from "../../_components/PetForm";
 
@@ -18,7 +19,7 @@ export default async function NewPetPage({ searchParams }: PageProps<"/[locale]/
   await requireUser();
   const next = safeNext((await searchParams).next);
   const back = next ?? "/account/pets";
-  const [t, tc] = await Promise.all([getTranslations("account.pets.new"), getTranslations("common.nav")]);
+  const [t, tc, enabledKinds] = await Promise.all([getTranslations("account.pets.new"), getTranslations("common.nav"), getEnabledPetKinds()]);
 
   return (
     <>
@@ -33,7 +34,7 @@ export default async function NewPetPage({ searchParams }: PageProps<"/[locale]/
           title={t("title")}
         />
       </div>
-      <PetForm cancelHref={back} next={next} />
+      <PetForm cancelHref={back} enabledKinds={enabledKinds} next={next} />
     </>
   );
 }

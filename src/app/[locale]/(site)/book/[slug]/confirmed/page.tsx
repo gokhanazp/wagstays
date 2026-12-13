@@ -14,6 +14,7 @@ import { bookingPriceLines } from "@/lib/quote";
 import { priceLineLabel, taxName } from "@/lib/price-details";
 import { bookingPets, petNames } from "@/lib/pets";
 import { localizedPath } from "@/i18n/server";
+import { publicFirstName, publicName } from "@/lib/public-profile";
 
 export async function generateMetadata() {
   const t = await getTranslations("booking.confirmed");
@@ -77,7 +78,10 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
     {
       icon: "credit_card",
       label: t("payment"),
-      value: booking.cardBrand && booking.cardLast4 ? t("card", { brand: booking.cardBrand, last4: booking.cardLast4 }) : t("cardOnFile"),
+      // Request-first: nothing is charged until the sitter accepts and the pet parent pays.
+      value: booking.paidAt && booking.cardBrand && booking.cardLast4
+        ? t("card", { brand: booking.cardBrand, last4: booking.cardLast4 })
+        : t("notCharged", { first: publicFirstName(booking.sitter.displayName) }),
     },
   ];
 
@@ -92,7 +96,7 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
             <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">{t("requested", { ref })}</span>
             <h1 className="font-headline-md text-headline-md text-on-surface">{t("allSet", { name: user.firstName })}</h1>
             <p className="font-body-md text-body-md text-on-surface-variant max-w-xl">
-              {t("sent", { sitter: booking.sitter.displayName, first: booking.sitter.displayName.split(" ")[0] })}
+              {t("sent", { sitter: publicName(booking.sitter.displayName), first: publicFirstName(booking.sitter.displayName) })}
             </p>
           </div>
         </section>
@@ -101,11 +105,11 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
           <div className="bg-surface-container-low p-space-md rounded-xl flex items-center gap-space-md">
             <div className="w-14 h-14 rounded-full overflow-hidden shrink-0 ring-2 ring-primary">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt={booking.sitter.displayName} className="w-full h-full object-cover" src={booking.sitter.avatarUrl} />
+              <img alt={publicName(booking.sitter.displayName)} className="w-full h-full object-cover" src={booking.sitter.avatarUrl} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1">
-                <h2 className="font-title-md text-title-md text-on-surface font-bold truncate">{booking.sitter.displayName}</h2>
+                <h2 className="font-title-md text-title-md text-on-surface font-bold truncate">{publicName(booking.sitter.displayName)}</h2>
                 <span className="material-symbols-outlined text-primary text-base">verified</span>
               </div>
               <div className="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant mt-0.5">
@@ -149,12 +153,14 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
                 <span className="font-semibold text-on-surface whitespace-nowrap">{money(l.amountCents)}</span>
               </div>
             ))}
+            {booking.protectionFeeCents > 0 && (
+              <div className="flex justify-between">
+                <span>{tc("summary.legacyProtection")}</span>
+                <span className="font-semibold text-on-surface">{money(booking.protectionFeeCents)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
-              <span>{tc("summary.wagShield")}</span>
-              <span className="font-semibold text-on-surface">{money(booking.protectionFeeCents)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>{tc("summary.serviceFee")}</span>
+              <span>{tc("summary.serviceFeeStored")}</span>
               <span className="font-semibold text-on-surface">{money(booking.serviceFeeCents)}</span>
             </div>
             {booking.discountCents > 0 && (
@@ -214,9 +220,9 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
           </Link>
           <Link
             className="w-full sm:w-auto py-3 px-space-lg rounded-full bg-primary text-on-primary font-label-lg text-label-lg font-bold hover:bg-primary-container transition-all flex items-center justify-center gap-space-xs"
-            href="/account/bookings"
+            href={`/account/bookings/${booking.id}`}
           >
-            <span className="material-symbols-outlined text-xl">event_note</span>
+            <span className="material-symbols-outlined text-xl">forum</span>
             {t("viewBookings")}
           </Link>
         </div>

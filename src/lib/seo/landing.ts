@@ -5,7 +5,7 @@ import { cache } from "react";
 import { intlLocale } from "@/i18n/routing";
 import { db } from "@/lib/db";
 import { distanceKm, formatMoney, formatRating } from "@/lib/format";
-import { defaultHoodOf, getActiveCities } from "@/lib/queries";
+import { defaultHoodOf, getActiveCities, publicSitter } from "@/lib/queries";
 import { getCurrentUser } from "@/lib/session";
 import type { ServiceType } from "@/lib/constants";
 import { localeAlternates } from "@/lib/seo/site";
@@ -41,7 +41,7 @@ const SERVICE_NOUN: Record<ServiceType, { label: string; unit: string }> = {
   DAY_CARE: { label: "doggy day care", unit: "day" },
   DROP_IN: { label: "drop-in visits", unit: "visit" },
 };
-const SERVICE_ORDER: ServiceType[] = ["DOG_WALKING", "BOARDING", "DROP_IN", "DAY_CARE"];
+const SERVICE_ORDER: ServiceType[] = ["BOARDING", "DOG_WALKING", "DROP_IN", "DAY_CARE"];
 
 /** One query per request: the active city, its neighbourhoods and every bookable sitter in it. */
 export const getLandingCity = cache(async (citySlug: string) => {
@@ -90,6 +90,7 @@ export function buildLanding(data: CityData, hood: Hood | null, service?: Servic
     .map((s) => {
       const price =
         (service && s.services.find((x) => x.type === service)) ||
+        s.services.find((x) => x.type === "BOARDING") ||
         s.services.find((x) => x.type === "DOG_WALKING") ||
         [...s.services].sort((a, b) => a.priceCents - b.priceCents)[0];
       const km = distanceKm(centre, s);
@@ -101,7 +102,7 @@ export function buildLanding(data: CityData, hood: Hood | null, service?: Servic
   const serving = [...local, ...nearby];
   const ranked = [...serving].sort((a, b) => Number(b.local) - Number(a.local) || score(b, b.distanceKm) - score(a, a.distanceKm));
   // City pages rank everyone; neighbourhood pages fall back to the closest sitters if nobody is within NEARBY_KM.
-  const cards = (ranked.length ? ranked : [...pool].sort((a, b) => a.distanceKm - b.distanceKm)).slice(0, MAX_CARDS);
+  const cards = (ranked.length ? ranked : [...pool].sort((a, b) => a.distanceKm - b.distanceKm)).slice(0, MAX_CARDS).map(publicSitter);
 
   const rated = serving.filter((s) => s.reviewCount > 0);
   const reviewTotal = rated.reduce((n, s) => n + s.reviewCount, 0);
@@ -286,7 +287,7 @@ export function landingMetadata(l: Landing | null, locale = "en"): Metadata {
 
 export type Faq = { q: string; a: string };
 
-export function landingFaqs(l: Landing, vetCoverageCents: number, locale = "en"): Faq[] {
+export function landingFaqs(l: Landing, locale = "en"): Faq[] {
   const t = tr(locale);
   const { one, many, manyCap } = landingNoun(l, locale);
   const where = l.hood?.name ?? l.city.name;
@@ -317,8 +318,8 @@ export function landingFaqs(l: Landing, vetCoverageCents: number, locale = "en")
     a: t("faq.verifiedA", { shown, one, many, where, id: l.idVerified, bg: l.backgroundChecked }),
   });
   faqs.push({
-    q: t("faq.coveredQ"),
-    a: t("faq.coveredA", { amount: formatMoney(vetCoverageCents, { locale }) }),
+    q: t("faq.updatesQ"),
+    a: t("faq.updatesA", { one }),
   });
   faqs.push({
     q: t("faq.meetQ", { one }),

@@ -10,11 +10,11 @@ import { SitterResultCard } from "../../sitters/_components/SitterResultCard";
 
 const PRICE_ICON: Record<string, string> = { DOG_WALKING: "directions_walk", BOARDING: "cottage", DROP_IN: "door_front", DAY_CARE: "sunny" };
 
-export async function LandingView({ landing: l, vetCoverageCents }: { landing: Landing; vetCoverageCents: number }) {
+export async function LandingView({ landing: l }: { landing: Landing }) {
   const [t, locale] = await Promise.all([getTranslations("landing.view"), getLocale()]);
   const noun = landingNoun(l, locale);
   const title = landingTitle(l, locale);
-  const faqs = landingFaqs(l, vetCoverageCents, locale);
+  const faqs = landingFaqs(l, locale);
   const place = l.hood?.name ?? l.city.name;
   const search = new URLSearchParams({ city: l.city.slug });
   if (l.hood) search.set("hood", l.hood.slug);
@@ -81,7 +81,7 @@ export async function LandingView({ landing: l, vetCoverageCents }: { landing: L
                 {l.prices[0] && (
                   <Stat icon="payments" label={t("statFrom", { price: formatMoney(l.prices[0].min, { locale }), unit: priceLabel(l.prices[0], locale).unit })} />
                 )}
-                <Stat icon="health_and_safety" label={t("statVet", { amount: formatMoney(vetCoverageCents, { locale }) })} />
+                <Stat icon="handshake" label={t("statMeetGreet")} />
               </div>
             </div>
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-space-sm">

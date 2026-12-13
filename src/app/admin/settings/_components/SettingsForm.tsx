@@ -2,17 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { saveSettings } from "@/app/actions/admin-core";
-import { priceBooking } from "@/lib/pricing";
+import { DEFAULT_FEES, priceBooking } from "@/lib/pricing";
+import { SERVICE_FEE_BPS_MAX } from "@/lib/constants";
 import { formatMoney } from "@/lib/format";
 import { BTN, Card, CardHeader, Field, INPUT, Toggle } from "@/components/ui";
 import { FormStatus } from "../../_components/FormStatus";
 import { keepValuesOnSubmit } from "../../_components/form-utils";
 
 type Settings = {
-  wagShieldFeeCents: number;
-  serviceFeeCents: number;
+  serviceFeeBps: number;
   wagPointsDiscountCents: number;
-  vetCoverageCents: number;
   pointsEarnRateBps: number;
   referralRewardCents: number;
   supportEmail: string;
@@ -22,6 +21,10 @@ type Settings = {
 
 const toDollars = (c: number) => (c / 100).toFixed(2);
 const signed = (c: number) => (c < 0 ? `−${formatMoney(-c, { exact: true })}` : formatMoney(c, { exact: true }));
+const toBps = (v: string) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0;
+};
 const toCents = (v: string) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0;
@@ -39,28 +42,25 @@ function MoneyInput({ name, value, onChange }: { name: string; value: string; on
 export function SettingsForm({ settings, taxRateBps }: { settings: Settings; taxRateBps: number }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   const [v, setV] = useState({
-    wagShieldFee: toDollars(settings.wagShieldFeeCents),
-    serviceFee: toDollars(settings.serviceFeeCents),
+    serviceFeePct: String(settings.serviceFeeBps / 100),
     wagPointsDiscount: toDollars(settings.wagPointsDiscountCents),
-    vetCoverage: toDollars(settings.vetCoverageCents),
   });
   const set = (k: keyof typeof v) => (val: string) => setV((s) => ({ ...s, [k]: val }));
   const fe = state?.fieldErrors ?? {};
 
   const fees = {
-    wagShieldFeeCents: toCents(v.wagShieldFee),
-    serviceFeeCents: toCents(v.serviceFee),
+    ...DEFAULT_FEES,
+    serviceFeeBps: Math.min(toBps(v.serviceFeePct), SERVICE_FEE_BPS_MAX),
     wagPointsDiscountCents: toCents(v.wagPointsDiscount),
-    vetCoverageCents: toCents(v.vetCoverage),
   };
   const plain = priceBooking({ unitPriceCents: 3200, taxRateBps, fees });
   const withPoints = priceBooking({ unitPriceCents: 3200, taxRateBps, fees, applyWagPoints: true });
+  const pct = `${(fees.serviceFeeBps / 100).toLocaleString("en-CA", { maximumFractionDigits: 2 })}%`;
   const taxLabel = `HST (${(taxRateBps / 100).toFixed(taxRateBps % 100 ? 2 : 0)}%)`;
 
   const lines: [string, number, number][] = [
     ["Dog walk (1 × $32)", plain.subtotalCents, withPoints.subtotalCents],
-    ["WagShield Protection", plain.protectionFeeCents, withPoints.protectionFeeCents],
-    ["Service fee", plain.serviceFeeCents, withPoints.serviceFeeCents],
+    [`Service fee (${pct})`, plain.serviceFeeCents, withPoints.serviceFeeCents],
     ["WagPoints discount", -plain.discountCents, -withPoints.discountCents],
     [taxLabel, plain.taxCents, withPoints.taxCents],
   ];
@@ -71,17 +71,23 @@ export function SettingsForm({ settings, taxRateBps }: { settings: Settings; tax
         <Card className="flex flex-col gap-space-md pb-space-lg">
           <CardHeader icon="payments" title="Fees & rewards" />
           <div className="px-space-lg grid grid-cols-1 md:grid-cols-2 gap-space-md">
-            <Field error={fe.wagShieldFee} hint="Added to every booking (taxable)." label="WagShield Protection fee">
-              <MoneyInput name="wagShieldFee" onChange={set("wagShieldFee")} value={v.wagShieldFee} />
-            </Field>
-            <Field error={fe.serviceFee} hint="Platform service fee per booking (taxable)." label="Service fee">
-              <MoneyInput name="serviceFee" onChange={set("serviceFee")} value={v.serviceFee} />
+            <Field error={fe.serviceFeePct} hint="Charged to the pet parent as a % of the sitter's price (taxable). 0–30%." label="Service fee (%)">
+              <span className="relative">
+                <input
+                  className={`${INPUT} pr-9`}
+                  inputMode="decimal"
+                  name="serviceFeePct"
+                  onChange={(e) => set("serviceFeePct")(e.target.value)}
+                  pattern="\d+(\.\d{1,2})?"
+                  required
+                  type="text"
+                  value={v.serviceFeePct}
+                />
+                <span className="absolute right-space-md top-1/2 -translate-y-1/2 font-body-md text-body-md text-on-surface-variant">%</span>
+              </span>
             </Field>
             <Field error={fe.wagPointsDiscount} hint="Max WagPoints a pet parent can redeem per booking." label="WagPoints discount">
               <MoneyInput name="wagPointsDiscount" onChange={set("wagPointsDiscount")} value={v.wagPointsDiscount} />
-            </Field>
-            <Field error={fe.vetCoverage} hint="Shown to pet parents as WagShield vet coverage." label="Vet coverage">
-              <MoneyInput name="vetCoverage" onChange={set("vetCoverage")} value={v.vetCoverage} />
             </Field>
             <Field error={fe.pointsEarnRate} hint="WagPoints a pet parent earns on each completed booking, as % of the subtotal." label="WagPoints earn rate">
               <span className="relative">
@@ -162,8 +168,8 @@ export function SettingsForm({ settings, taxRateBps }: { settings: Settings; tax
           </table>
         </div>
         <div className="mx-space-lg p-space-md rounded-xl bg-surface-container-low flex items-center justify-between gap-space-md">
-          <span className="font-label-lg text-label-lg text-on-surface-variant">Platform revenue per booking</span>
-          <span className="font-title-md text-title-md text-on-surface">{formatMoney(fees.wagShieldFeeCents + fees.serviceFeeCents, { exact: true })}</span>
+          <span className="font-label-lg text-label-lg text-on-surface-variant">Platform revenue on this walk</span>
+          <span className="font-title-md text-title-md text-on-surface">{formatMoney(plain.serviceFeeCents, { exact: true })}</span>
         </div>
       </Card>
     </form>

@@ -24,9 +24,9 @@ export function formatMoney(cents: number, opts: { exact?: boolean; locale?: str
   return s.replace("CA$", "$");
 }
 
+/** Approximate distance to a sitter's home, for customers: "< 1 km", "~2 km" (never metres; see lib/public-profile). */
 export function formatDistance(km: number, locale = "en") {
-  const n = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1, minimumFractionDigits: km < 1 ? 0 : 1 });
-  return km < 1 ? `${Math.round(km * 1000)} m` : `${n.format(km)} km`;
+  return km < 1 ? "< 1 km" : `~${new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(Math.round(km))} km`;
 }
 
 export function formatRating(r: number, locale = "en") {

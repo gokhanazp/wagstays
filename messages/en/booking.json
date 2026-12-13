@@ -34,10 +34,8 @@
     "baseTitle": "Sitter's price",
     "baseBody": "{name}'s own rate: {price} per {per} for one {pet}. The sitter sets this price.",
     "baseBodyTimes": "{name}'s own rate: {price} per {per} for one {pet}, times {units}. The sitter sets this price.",
-    "wagShieldTitle": "WagShield vet cover",
-    "wagShieldBody": "A flat {fee} per booking. If your pet gets hurt or sick during the booking, emergency vet care is covered up to {cover}.",
     "serviceFeeTitle": "WagStays service fee",
-    "serviceFeeBody": "A flat {fee} per booking — not a percentage. It pays for secure payments, sitter verification and support.",
+    "serviceFeeBody": "{pct} of the sitter's price, added for you. It pays for secure payments, sitter verification and support. The sitter keeps their full price.",
     "taxTitle": "{label} {pct}%",
     "taxBodyOntarioHst": "Ontario's {pct}% Harmonized Sales Tax, charged on the sitter's price plus the fees above (after any WagPoints discount).",
     "taxBodyOntario": "Ontario's {pct}% sales tax, charged on the sitter's price plus the fees above (after any WagPoints discount).",
@@ -86,7 +84,7 @@
   },
   "availability": {
     "away": "The sitter is away on {day}.",
-    "closed": "The sitter isn't available on {weekday}s.",
+    "closedDay": "The sitter isn't available on {day}.",
     "invalidDate": "Please choose a valid date.",
     "past": "That date has already passed — please pick another day.",
     "outsideHours": "{range} is outside the sitter's hours on {day}.",
@@ -140,7 +138,8 @@
       "GIANT": "giant"
     },
     "dogsOnly": "Dog walking is for dogs only",
-    "and": "{first} & {last}"
+    "and": "{first} & {last}",
+    "closedKind": "Bookings for {kinds} aren't open on WagStays yet"
   },
   "readiness": {
     "phoneDone": "Phone number added",
@@ -186,13 +185,13 @@
     "takesMax": "{name} takes at most {max} pets per booking for this service"
   },
   "checkout": {
-    "metaTitle": "Booking & Care Instructions",
+    "metaTitle": "Request to Book",
     "header": {
-      "secure": "Secure Booking",
-      "title": "Booking & Care Instructions",
+      "secure": "Booking Request",
+      "title": "Request to Book",
       "stepDate": "Date & Time",
       "stepPets": "Pets & Instructions",
-      "stepPayment": "Payment"
+      "stepRequest": "Send Request"
     },
     "schedule": {
       "dropOffPickUp": "Drop-off {time} · Pick-up {time}",
@@ -320,10 +319,8 @@
       "perVisitSeries": "Per visit · {weeks} weekly occurrences",
       "petsCount": "{count, plural, one {# pet} other {# pets}} · {names}",
       "firstLine": "{units}x {service}",
-      "wagShield": "WagShield Vet Protection",
-      "serviceFee": "Platform Service Fee",
+      "serviceFee": "WagStays Service Fee ({pct})",
       "discount": "WagPoints Discount",
-      "discountFirst": "WagPoints Discount (first visit)",
       "tax": "{label} ({pct}%)",
       "firstBooking": "First booking",
       "firstVisit": "First visit",
@@ -332,18 +329,30 @@
       "totalDue": "Total Due",
       "seriesBookings": "{weeks} weekly bookings · incl. {tax}",
       "seriesVisits": "{weeks} weekly visits · incl. {tax}",
-      "inclTax": "Incl. {tax} & WagShield",
+      "inclTax": "Incl. {tax} & service fee",
       "pricingLink": "How pricing works",
       "processing": "Processing…",
-      "pay": "Confirm & Pay ({total}) 🐾",
       "finishSteps": "Finish the “Before your first booking” steps to book.",
-      "terms": "By clicking ‘Confirm & Pay’, you agree to our <link>Terms of Service</link>.",
+      "terms": "By sending this request, you agree to our <link>Terms of Service</link>.",
       "moneyBack": "100% Money-Back Guarantee",
-      "vetCoverage": "Up to {amount} Emergency Vet Coverage",
-      "support": "24/7 Pet Parent Support Line",
       "donate": "Every booking helps us donate shelter and food to a rescue pet in need.",
-      "stickyTotal": "Total due",
-      "reviewPay": "Review & Pay"
+      "stickyTotal": "Estimated total",
+      "serviceFeeStored": "Service fee",
+      "legacyProtection": "Protection fee",
+      "estimatedTotal": "Estimated total",
+      "send": "Send request to {name} 🐾",
+      "sending": "Sending…",
+      "notCharged": "<b>You won't be charged</b> until {name} accepts.",
+      "reviewSend": "Review & send"
+    },
+    "request": {
+      "title": "What happens next",
+      "sendTitle": "You send your request",
+      "sendText": "It's free. {name} gets your dates, pets and care notes.",
+      "chatTitle": "{name} replies — chat any time",
+      "chatText": "Ask questions or plan a Meet & Greet in the chat on your booking page.",
+      "payTitle": "Pay once {name} accepts",
+      "payText": "You'll have 24 hours to pay. Your booking is confirmed as soon as you do."
     }
   },
   "readinessChecklist": {
@@ -354,11 +363,11 @@
     "phone": "Phone number"
   },
   "confirmed": {
-    "metaTitle": "Booking Requested",
-    "requested": "Booking Requested · {ref}",
-    "allSet": "You're all set, {name}! 🐾",
-    "sent": "We've sent your request to {sitter}. Your card is only charged once {first} confirms — funds are held securely until after the booking.",
-    "awaiting": "Awaiting confirmation",
+    "metaTitle": "Request Sent",
+    "requested": "Request sent · {ref}",
+    "allSet": "Request sent, {name}! 🐾",
+    "sent": "We've sent your request to {sitter}. You won't be charged until {first} accepts — then you'll have 24 hours to pay. You can chat with {first} from your booking page.",
+    "awaiting": "Awaiting reply",
     "service": "Service",
     "pets": "{count} Pets",
     "pet": "Pet",
@@ -368,7 +377,6 @@
     "address": "Meeting Address",
     "payment": "Payment",
     "card": "{brand} ending in {last4}",
-    "cardOnFile": "Card on file",
     "firstOfSeries": "First of {count} weekly bookings",
     "firstBooking": "First booking",
     "total": "Total",
@@ -377,7 +385,8 @@
     "allWeeks": "All {count} weeks",
     "backHome": "Back to Home",
     "viewSitter": "View Sitter",
-    "viewBookings": "View my bookings"
+    "viewBookings": "View request & chat",
+    "notCharged": "Not charged yet — you'll pay once {first} accepts"
   },
   "priceDetails": {
     "title": "Price details",
@@ -420,6 +429,27 @@
     "noPending": "No pending requests left in this series.",
     "accepted": "{count, plural, one {Accepted # weekly booking.} other {Accepted # weekly bookings.}}",
     "couldntAccept": "Couldn't accept these bookings.",
-    "cancelled": "{count, plural, one {Cancelled # weekly booking.} other {Cancelled # weekly bookings.}}"
+    "cancelled": "{count, plural, one {Cancelled # weekly booking.} other {Cancelled # weekly bookings.}}",
+    "alreadyPaid": "This booking is already paid.",
+    "notPayable": "This request can't be paid right now — it may have expired. Refresh to see its status."
+  },
+  "chat": {
+    "opening": "{meet, select, yes {🤝 Meet & Greet request} other {📅 Booking request}} · {service} · {dates}{weeks, plural, =1 {} other { · # weeks}} · {pets}",
+    "title": "Chat with {name}",
+    "subtitle": "About this request. Messages also appear in your inbox.",
+    "openAll": "See all {count} messages",
+    "none": "No conversation yet."
+  },
+  "pay": {
+    "metaTitle": "Pay for your booking",
+    "back": "Back to booking",
+    "title": "Pay to confirm your booking",
+    "intro": "{name} accepted your request: {service} for {pets} — {when}.",
+    "due": "Pay by {time} to keep your booking",
+    "summary": "Price summary",
+    "summarySeries": "Price summary · {count} weekly bookings",
+    "sitterPrice": "{name}'s price",
+    "button": "Pay {total} & confirm",
+    "terms": "By paying, you agree to our Terms of Service and cancellation policy."
   }
 }

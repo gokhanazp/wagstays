@@ -7,6 +7,7 @@ import { requireSitter } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { BookingCard, bookingCardInclude } from "../_components/BookingCard";
 import { seriesPositions } from "@/lib/booking-series";
+import { lapseUnpaidBookings } from "@/lib/booking-lifecycle";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sitter.meta");
@@ -17,7 +18,8 @@ const PAGE_SIZE = 10;
 
 const TABS = {
   requests: { icon: "mark_email_unread", where: { status: "PENDING" }, order: "asc" },
-  upcoming: { icon: "event_available", where: { status: "CONFIRMED" }, order: "asc" },
+  // accepted requests awaiting the pet parent's payment hold the slot, so they're listed with upcoming ones
+  upcoming: { icon: "event_available", where: { status: { in: ["ACCEPTED", "CONFIRMED"] } }, order: "asc" },
   past: { icon: "history", where: { status: "COMPLETED" }, order: "desc" },
   cancelled: {
     icon: "event_busy",
@@ -36,6 +38,7 @@ export default async function SitterBookingsPage({ searchParams }: PageProps<"/[
   const page = Math.max(1, Number.parseInt(one(sp.page) ?? "1", 10) || 1);
   const t = TABS[tab];
   const tr = await getTranslations("sitter");
+  await lapseUnpaidBookings({ sitterId: profile.id }); // unpaid accepted requests lapse when looked at
 
   const [counts, total, bookings] = await Promise.all([
     db.booking.groupBy({ by: ["status"], where: { sitterId: profile.id }, _count: true }),
@@ -51,7 +54,7 @@ export default async function SitterBookingsPage({ searchParams }: PageProps<"/[
   const count = (...s: string[]) => counts.filter((c) => s.includes(c.status)).reduce((n, c) => n + c._count, 0);
   const tabCounts: Record<TabKey, number> = {
     requests: count("PENDING"),
-    upcoming: count("CONFIRMED"),
+    upcoming: count("ACCEPTED", "CONFIRMED"),
     past: count("COMPLETED"),
     cancelled: count("CANCELLED", "DECLINED"),
   };

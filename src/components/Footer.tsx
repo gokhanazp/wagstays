@@ -1,8 +1,6 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
-import { formatMoney } from "@/lib/format";
-import { VET_COVERAGE_CENTS } from "@/lib/constants";
 import { LanguageChip } from "./LanguageSwitcher";
 import { LogoFull } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
@@ -15,22 +13,22 @@ const SOCIAL = [
 ] as const;
 
 const SERVICES = [
+  { label: "boarding", href: "/sitters?service=boarding" },
   { label: "dogWalking", href: "/sitters?service=dog-walking" },
   { label: "catVisits", href: "/sitters?service=drop-in" },
-  { label: "boarding", href: "/sitters?service=boarding" },
   { label: "dayCare", href: "/sitters?service=day-care" },
   { label: "pricing", href: "/pricing" },
 ] as const;
 
-const TRUST: { icon: string; label: "vetCover" | "verified" | "support" | "payments"; href?: string }[] = [
-  { icon: "health_and_safety", label: "vetCover" },
+// What every booking really comes with. Payment reassurance lives next to checkout, not here.
+const TRUST: { icon: string; label: "verified" | "meetGreet" | "support"; href?: string }[] = [
   { icon: "verified_user", label: "verified" },
-  { icon: "support_agent", label: "support", href: "/account/support/new" },
-  { icon: "lock", label: "payments" },
+  { icon: "handshake", label: "meetGreet" },
+  { icon: "mail", label: "support", href: "/account/support/new" },
 ];
 
 export async function Footer() {
-  const [hoods, t, locale] = await Promise.all([popularNeighbourhoods(), getTranslations("common.footer"), getLocale()]);
+  const [hoods, t] = await Promise.all([popularNeighbourhoods(), getTranslations("common.footer")]);
   return (
     <footer className="w-full bg-surface-container-low mt-space-xl pt-space-xl pb-space-lg">
       <div className="max-w-[1440px] mx-auto px-margin-mobile md:px-margin">
@@ -71,7 +69,7 @@ export async function Footer() {
                   <>
                     <span className="material-symbols-outlined text-primary text-xl">{item.icon}</span>
                     <span className="font-label-md text-label-md text-on-surface">
-                      {t(`trust.${item.label}`, { amount: formatMoney(VET_COVERAGE_CENTS, { locale }) })}
+                      {t(`trust.${item.label}`)}
                     </span>
                   </>
                 );

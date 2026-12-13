@@ -50,12 +50,14 @@
       "cancelledText": "Nothing cancelled or declined — nice!"
     },
     "leaveReview": "Leave a review",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "payNow": "Pay now"
   },
   "detail": {
     "notices": {
       "cancelled": "Your booking has been cancelled. Any WagPoints you used are back in your wallet.",
-      "reviewed": "Thanks! Your review is now live on the sitter's profile."
+      "reviewed": "Thanks! Your review is now live on the sitter's profile.",
+      "paid": "Payment received — your booking is confirmed! 🎉"
     },
     "timeline": {
       "title": "Timeline",
@@ -66,12 +68,16 @@
       "cancelledByYou": "Cancelled by you",
       "cancelledBy": "Cancelled by {name}",
       "cancelledBySupport": "Cancelled by WagStays support",
-      "reviewed": "You left a review"
+      "reviewed": "You left a review",
+      "acceptedBy": "Accepted by {name}",
+      "paid": "Paid — booking confirmed",
+      "lapsed": "Cancelled — payment not completed in time"
     },
     "next": {
       "pending": "Waiting for {name} to accept",
       "upcoming": "Upcoming — see you soon!",
-      "inProgress": "In progress or awaiting {name}'s wrap-up"
+      "inProgress": "In progress or awaiting {name}'s wrap-up",
+      "accepted": "Pay by {time} to confirm"
     },
     "care": {
       "title": "Care Instructions",
@@ -91,7 +97,7 @@
       "title": "Price Breakdown",
       "line": "{quantity} × {price}",
       "subtotal": "{service} subtotal",
-      "protection": "WagShield Vet Protection",
+      "protection": "Protection fee",
       "serviceFee": "Platform Service Fee",
       "discount": "WagPoints Discount",
       "tax": "HST",
@@ -111,7 +117,9 @@
       "meetGreet": "Meet & Greet requested",
       "payment": "Payment",
       "cardEnding": "{brand} ending in {last4}",
-      "cardOnFile": "Card on file"
+      "dueBy": "Payment due by {time}",
+      "notCharged": "Not charged — you'll pay once {name} accepts",
+      "notPaid": "Not charged"
     },
     "noteFrom": "Note from {name}:",
     "reasonGiven": "Reason given:",
@@ -124,7 +132,6 @@
       "hidden": " · Hidden by moderation"
     },
     "actions": {
-      "message": "Message {name}",
       "bookAgain": "Book again",
       "report": "Report a problem"
     },
@@ -132,6 +139,14 @@
       "title": "Weekly series · {count} weeks",
       "week": "Week {n}",
       "total": "Series total (active weeks)"
+    },
+    "pay": {
+      "kicker": "Next step",
+      "title": "{name} accepted! Pay to confirm",
+      "text": "Complete payment by <b>{time}</b>, or the request expires and the dates are released.",
+      "total": "Total",
+      "totalSeries": "{count} weekly bookings",
+      "button": "Pay now · {amount}"
     }
   },
   "cancelForm": {
@@ -257,7 +272,9 @@
     "suggestionsLabel": "Suggestions:",
     "fixFields": "Please fix the highlighted fields.",
     "saveContinue": "Save & continue booking",
-    "addPet": "Add pet"
+    "addPet": "Add pet",
+    "dogsOnlyHint": "WagStays welcomes dogs for now.",
+    "closedKindNote": "Bookings for {kind} aren't open on WagStays yet. You can still keep {name}'s profile up to date."
   },
   "imagePicker": {
     "badType": "Please upload a JPG, PNG or WebP image.",
@@ -433,7 +450,7 @@
       "newRequest": "New request",
       "description": "Questions about a booking, a payment or your account? Our Toronto team usually replies within a few hours.",
       "title": "Support requests",
-      "emergency": "Pet emergency? Call 24/7",
+      "emergency": "Urgent safety issue? Call us",
       "preferEmail": "Prefer email?",
       "contact": "Contact support",
       "emptyText": "If something isn't right with a booking, a payment or your account, send us a request and we'll take it from there.",
@@ -494,7 +511,7 @@
     },
     "safety": {
       "title": "Is a pet or person in danger right now?",
-      "text": "Call our 24/7 safety line at <tel>{phone}</tel>. For a medical emergency, contact the nearest emergency vet or call 911. Safety reports sent here are marked urgent and handled first."
+      "text": "Call us at <tel>{phone}</tel>. For a medical emergency, contact the nearest emergency vet clinic or call 911. Safety reports sent here are marked urgent and handled first."
     }
   },
   "dataExport": {
@@ -532,7 +549,8 @@
       "invalidTraits": "Invalid traits.",
       "otherKind": "Please tell us what kind of pet this is (e.g. Rabbit).",
       "saved": "Changes saved.",
-      "upcoming": "{name} has {count, plural, one {an upcoming booking. Cancel it} other {# upcoming bookings. Cancel them}} first, then delete this profile."
+      "upcoming": "{name} has {count, plural, one {an upcoming booking. Cancel it} other {# upcoming bookings. Cancel them}} first, then delete this profile.",
+      "kindClosed": "This kind of pet isn't open on WagStays yet. For now, sitters can only be booked for the pet types shown."
     },
     "profile": {
       "firstName": "Please enter your first name.",

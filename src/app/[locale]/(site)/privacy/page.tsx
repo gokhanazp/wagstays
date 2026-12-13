@@ -45,7 +45,6 @@ export default async function PrivacyPage() {
           <p><strong>{t("collect.auto")}</strong></p>
           <ul>
             <li>{t("collect.auto1")}</li>
-            <li>{t("collect.auto2")}</li>
             <li>{t("collect.auto3")}</li>
           </ul>
           <p>{t("collect.cards")}</p>

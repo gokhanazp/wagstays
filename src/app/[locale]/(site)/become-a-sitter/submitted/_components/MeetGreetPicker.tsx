@@ -52,7 +52,7 @@ export function MeetGreetPicker({ code, slots, defaultIndex, bookedLabel, canBoo
           )}
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
-          <span className="material-symbols-outlined text-base text-secondary">videocam</span>
+          <span className="material-symbols-outlined text-base text-secondary">call</span>
           {t("emailNote")}
         </p>
       </div>

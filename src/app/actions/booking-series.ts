@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { localizedPath } from "@/i18n/server";
 
 // Weekly series actions: "cancel this and all later occurrences" for owners and sitters, and
-// "accept all pending" for sitters. Each occurrence goes through transitionBooking (WagPoints refunds,
+// "accept all pending" for sitters (→ ACCEPTED; the pet parent then pays once for the whole series). Each occurrence goes through transitionBooking (WagPoints refunds,
 // events) exactly like a single booking.
 
 export type SeriesState = { ok?: string; error?: string; fieldErrors?: Record<string, string[] | undefined> } | undefined;
@@ -26,10 +26,10 @@ function revalidateAll(slug: string, ids: string[]) {
   revalidatePath(`/sitters/${slug}`);
 }
 
-/** This occurrence plus every later one in the series that's still pending / confirmed. */
+/** This occurrence plus every later one in the series that's still pending / accepted / confirmed. */
 async function laterOccurrences(seriesId: string, from: Date) {
   return db.booking.findMany({
-    where: { seriesId, startAt: { gte: from }, status: { in: ["PENDING", "CONFIRMED"] } },
+    where: { seriesId, startAt: { gte: from }, status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] } },
     orderBy: { startAt: "asc" },
     select: { id: true, status: true },
   });
@@ -116,7 +116,8 @@ export async function sitterSeriesAction(_: SeriesState, formData: FormData): Pr
       select: { id: true },
     });
     if (!pending.length) return { error: t("noPending") };
-    const { done, errors } = await run(pending.map((b) => ({ id: b.id, to: "CONFIRMED" })), "SITTER", null);
+    // Request-first: the whole series moves to ACCEPTED and the pet parent pays for it in one go.
+    const { done, errors } = await run(pending.map((b) => ({ id: b.id, to: "ACCEPTED" })), "SITTER", null);
     revalidateAll(profile.slug, pending.map((b) => b.id));
     return done ? { ok: t("accepted", { count: done }) } : { error: errors[0] ?? t("couldntAccept") };
   }

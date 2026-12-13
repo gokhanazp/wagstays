@@ -5,8 +5,19 @@ import { revalidatePath } from "@/i18n/revalidate";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireSitter } from "@/lib/auth";
-import { ACTIVE_BOOKING_STATUSES } from "@/lib/availability";
-import { AVAILABILITY_LIMITS, addDays, daysBetween, formatDay, formatMinute, isIsoDay, todayIn, zonedInstant } from "@/lib/availability-core";
+import { ACTIVE_BOOKING_STATUSES, loadSnapshot } from "@/lib/availability";
+import {
+  AVAILABILITY_LIMITS,
+  addDays,
+  bookedDates,
+  daysBetween,
+  formatDay,
+  formatMinute,
+  isIsoDay,
+  isOpenDay,
+  todayIn,
+  zonedInstant,
+} from "@/lib/availability-core";
 import type { SitterActionState } from "./sitter";
 
 // Sitter availability: weekly hours, time off and booking rules. Every action re-loads the signed-in
@@ -88,6 +99,72 @@ export async function saveWeeklyHours(_: SitterActionState, formData: FormData):
   return {
     ok: parsed.data.length ? t("hoursSaved") : t("closedEveryDay"),
   };
+}
+
+/* ───────────────────────────── Calendar (day overrides) ───────────────────────────── */
+
+const overridesSchema = (t: T, today: string, last: string) =>
+  z
+    .array(
+      z.object({
+        date: z
+          .string()
+          .refine(isIsoDay, t("calendarBadDate"))
+          .refine((d) => d >= today && d <= last, t("calendarOutOfRange")),
+        /** true = available, false = not available, null = back to the usual weekly pattern */
+        open: z.boolean().nullable(),
+      }),
+    )
+    .min(1, t("calendarNothing"))
+    .max(AVAILABILITY_LIMITS.maxOverrideDays, t("calendarTooMany"))
+    .refine((rows) => new Set(rows.map((r) => r.date)).size === rows.length, t("calendarBadDate"));
+
+/**
+ * Saves the sitter's calendar changes (`changes` = JSON [{ date, open: true | false | null }]) as a
+ * diff of SitterDayOverride rows: null deletes the override, a boolean creates or updates it. Days
+ * with active bookings can't be closed.
+ */
+export async function saveDayOverrides(_: SitterActionState, formData: FormData): Promise<SitterActionState> {
+  const { profile } = await requireSitter();
+  const [t, locale] = await Promise.all([tAvail(), getLocale()]);
+  const today = todayIn(profile.city.timeZone, Date.now());
+  const last = addDays(today, AVAILABILITY_LIMITS.maxOverrideDays - 1);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(formData.get("changes") ?? "[]"));
+  } catch {
+    return { error: t("calendarUnreadable") };
+  }
+  const parsed = overridesSchema(t, today, last).safeParse(raw);
+  if (!parsed.success) return fail(parsed.error);
+  const changes = parsed.data;
+
+  // Never close a day that already has a booking on it.
+  const snap = await loadSnapshot(profile.id, today, last);
+  if (!snap) return { error: t("calendarUnreadable") };
+  const after = { ...snap.overrides };
+  for (const c of changes) {
+    if (c.open === null) delete after[c.date];
+    else after[c.date] = c.open;
+  }
+  const booked = bookedDates(snap);
+  const blocked = changes
+    .map((c) => c.date)
+    .filter((d) => booked.has(d) && isOpenDay(snap, d) && !isOpenDay({ ...snap, overrides: after }, d))
+    .sort();
+  if (blocked.length) {
+    return { error: t("calendarBooked", { count: blocked.length, days: blocked.slice(0, 3).map((d) => formatDay(d, locale)).join(", ") }) };
+  }
+
+  const dates = changes.map((c) => c.date);
+  await db.$transaction([
+    db.sitterDayOverride.deleteMany({ where: { sitterId: profile.id, date: { in: dates } } }),
+    db.sitterDayOverride.createMany({
+      data: changes.filter((c) => c.open !== null).map((c) => ({ sitterId: profile.id, date: c.date, open: c.open! })),
+    }),
+  ]);
+  revalidate(profile.slug);
+  return { ok: t("calendarSaved") };
 }
 
 /* ───────────────────────────── Booking rules ───────────────────────────── */

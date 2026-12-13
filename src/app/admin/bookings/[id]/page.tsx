@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/admin/bookings/[i
 }
 
 const TRAIT_TONES: Record<string, "neutral" | "primary" | "warning"> = { neutral: "neutral", primary: "primary", warning: "warning" };
-const ACTOR: Record<string, string> = { OWNER: "the owner", SITTER: "the sitter", ADMIN: "WagStays (admin)" };
+const ACTOR: Record<string, string> = { OWNER: "the owner", SITTER: "the sitter", ADMIN: "WagStays (admin)", SYSTEM: "WagStays (payment window lapsed)" };
 
 export default async function AdminBookingDetailPage({ params }: PageProps<"/admin/bookings/[id]">) {
   const { id } = await params;
@@ -45,7 +45,7 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
   const status = b.status as BookingStatus;
   const st = BOOKING_STATUS_LABELS[status] ?? { label: b.status, tone: "neutral" as const };
   const allowed = allowedTransitions(b.status, "ADMIN").filter(
-    (t): t is "CONFIRMED" | "DECLINED" | "COMPLETED" | "CANCELLED" => t !== "DRAFT" && t !== "PENDING",
+    (t): t is "ACCEPTED" | "CONFIRMED" | "DECLINED" | "COMPLETED" | "CANCELLED" => t !== "DRAFT" && t !== "PENDING",
   );
 
   const history = await db.auditLog.findMany({
@@ -63,7 +63,9 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
   const timeline: { icon: string; title: string; at: Date | null; text?: string; tone: string }[] = [
     { icon: "add_circle", title: "Requested", at: b.createdAt, text: `by ${b.owner.firstName} ${b.owner.lastName}`, tone: "text-primary" },
   ];
-  if (b.confirmedAt) timeline.push({ icon: "check_circle", title: "Confirmed", at: b.confirmedAt, tone: "text-primary" });
+  if (b.acceptedAt) timeline.push({ icon: "thumb_up", title: "Accepted by the sitter", at: b.acceptedAt, tone: "text-primary" });
+  if (b.paidAt) timeline.push({ icon: "payments", title: "Paid — confirmed", at: b.paidAt, text: b.cardBrand && b.cardLast4 ? `${b.cardBrand} ending in ${b.cardLast4}` : undefined, tone: "text-primary" });
+  else if (b.confirmedAt) timeline.push({ icon: "check_circle", title: "Confirmed", at: b.confirmedAt, tone: "text-primary" });
   if (b.completedAt) timeline.push({ icon: "task_alt", title: "Completed", at: b.completedAt, tone: "text-primary" });
   if (b.status === "DECLINED") timeline.push({ icon: "block", title: "Declined", at: b.updatedAt, text: b.cancelReason ?? undefined, tone: "text-error" });
   if (b.cancelledAt)
@@ -75,6 +77,8 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
       tone: "text-error",
     });
   if (b.status === "PENDING") timeline.push({ icon: "hourglass_top", title: "Awaiting the sitter's reply", at: null, tone: "text-tertiary" });
+  if (b.status === "ACCEPTED")
+    timeline.push({ icon: "hourglass_top", title: "Awaiting the owner's payment", at: b.paymentDueAt, text: "Payment due by this time, or the request lapses", tone: "text-tertiary" });
 
   const unit = UNIT_LABELS[b.service.unit] ?? b.service.unit.toLowerCase();
   const pets = bookingPets(b);
@@ -87,7 +91,8 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
             number,
           ],
         ]),
-    ["WagShield protection", b.protectionFeeCents],
+    // legacy WagShield fee: only older bookings were charged one
+    ...(b.protectionFeeCents > 0 ? [["Protection fee (legacy)", b.protectionFeeCents] as [string, number]] : []),
     ["Service fee", b.serviceFeeCents],
   ];
   if (b.discountCents) price.push(["WagPoints discount", -b.discountCents, "text-primary"]);
@@ -248,7 +253,7 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
               <div className="sm:col-span-2">
                 <Row label="Notes">{b.notes ? <span className="whitespace-pre-line">{b.notes}</span> : "—"}</Row>
               </div>
-              <Row label="GPS walk updates">{b.gpsUpdates ? "On" : "Off"}</Row>
+              <Row label="Updates by message">{b.gpsUpdates ? "On" : "Off"}</Row>
             </dl>
           </Card>
 
@@ -341,7 +346,7 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
               </div>
               <div className="flex items-center gap-space-sm mt-space-xs p-space-sm rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
                 <span className="material-symbols-outlined text-xl text-primary">credit_card</span>
-                {b.cardBrand && b.cardLast4 ? `${b.cardBrand} ending in ${b.cardLast4}` : "No card on file"}
+                {b.cardBrand && b.cardLast4 ? `${b.cardBrand} ending in ${b.cardLast4}` : b.status === "PENDING" || b.status === "ACCEPTED" ? "Not paid yet" : "No card on file"}
               </div>
             </div>
           </Card>
@@ -400,6 +405,7 @@ export default async function AdminBookingDetailPage({ params }: PageProps<"/adm
 }
 
 const ACTION_LABELS: Record<string, string> = {
+  "booking.accepted": "Accepted by admin",
   "booking.confirmed": "Confirmed by admin",
   "booking.declined": "Declined by admin",
   "booking.completed": "Marked completed by admin",

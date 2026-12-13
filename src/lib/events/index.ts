@@ -14,7 +14,12 @@ import { email_miscHandlers } from "./email-misc";
 
 export type DomainEvent =
   | { type: "booking.created"; bookingId: string }
-  | { type: "booking.confirmed" | "booking.declined" | "booking.completed" | "booking.cancelled"; bookingId: string; actor: "OWNER" | "SITTER" | "ADMIN" }
+  // booking.accepted: the sitter said yes (awaiting payment); booking.confirmed: the pet parent paid
+  | {
+      type: "booking.accepted" | "booking.confirmed" | "booking.declined" | "booking.completed" | "booking.cancelled";
+      bookingId: string;
+      actor: "OWNER" | "SITTER" | "ADMIN" | "SYSTEM";
+    }
   | { type: "message.sent"; conversationId: string; messageId: string; senderId: string; recipientId: string }
   | { type: "review.created"; reviewId: string; bookingId: string }
   | { type: "ticket.updated"; ticketId: string; recipientId: string; byAdmin: boolean }

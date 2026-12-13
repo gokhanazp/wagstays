@@ -95,15 +95,15 @@
   },
   "services": {
     "title": "Services & Pricing",
-    "covered": "All services covered by WagShield",
+    "covered": "Free Meet & Greet before you book",
     "feature": {
-      "DOG_WALKING": "Live GPS Route",
-      "BOARDING": "3x Daily Live Video",
+      "DOG_WALKING": "Walk Report by Message",
+      "BOARDING": "Daily Updates by Message",
       "DAY_CARE": "Social Playtime",
       "DROP_IN": "Litter & Water Refresh"
     },
     "fallback": {
-      "DOG_WALKING": "Live GPS route tracking, potty report and fresh water included.",
+      "DOG_WALKING": "Solo walk with a potty report and fresh water, plus an update by message afterwards.",
       "BOARDING": "Your pet stays in a loving home with daily walks and round-the-clock attention.",
       "DAY_CARE": "No more lonely workdays. Social play, exercise and nap time.",
       "DROP_IN": "Food and water refresh, litter box cleaning, play and cuddles at home."
@@ -111,7 +111,7 @@
     "perMinutes": "/ {count} min",
     "perNight": "/ night",
     "perDayCare": "/ day (8 AM – 7 PM)",
-    "checkoutNote": "Checkout adds WagShield vet cover, a flat service fee and {tax}.",
+    "checkoutNote": "Checkout adds a service fee and {tax}.",
     "taxHst": "HST",
     "taxSales": "sales tax",
     "howPricing": "How pricing works"
@@ -161,7 +161,8 @@
     },
     "radius": "Service Area Radius: {km} km",
     "areaNote": "{hood} and nearby neighbourhoods",
-    "mapAlt": "Map of {location}"
+    "mapAlt": "Map of {location}",
+    "approxArea": "Approximate area only: {name}'s exact address is never shown."
   },
   "reviews": {
     "outOf": "/ 5.0",
@@ -202,7 +203,6 @@
   "booking": {
     "title": "Book with {name}",
     "unavailable": "{name} isn't taking new bookings right now.",
-    "fastSecure": "Fast & Secure",
     "serviceType": "Service Type",
     "pricePer": "{amount} / {unit}",
     "option": {
@@ -254,24 +254,23 @@
     "andMore": "and {count} more",
     "pickCheckout": "Now pick a check-out date.",
     "pickLastDay": "Now pick the last day (the same day for a single day).",
-    "vetCover": "WagShield Vet Care Cover",
-    "serviceFee": "WagStays Service Fee",
+    "serviceFee": "WagStays Service Fee ({pct})",
     "taxRate": "{tax} ({rate}%)",
     "taxHst": "HST",
     "taxSales": "Sales Tax",
     "total": "Total",
     "perWeek": "Per week · incl. {tax}",
     "perVisit": "Per visit · incl. {tax}",
-    "includes": "Includes {tax} & WagShield",
+    "includes": "Includes {tax} & service fee",
     "seriesStay": "{count} weekly bookings",
     "seriesVisits": "{count} weekly visits",
     "seriesStayTimes": "{count} weekly bookings × {amount}",
     "seriesVisitsTimes": "{count} weekly visits × {amount}",
     "howPricing": "How pricing works",
-    "opening": "Opening Checkout...",
+    "opening": "Opening request…",
     "send": "Send Booking Request",
     "meetGreet": "Request a Free Meet & Greet First",
-    "notCharged": "Your card <b>won't be charged</b> until the sitter accepts your request.",
+    "notCharged": "You <b>won't be charged</b> until the sitter accepts your request.",
     "guaranteeTitle": "100% Satisfaction Guarantee",
     "guaranteeText": "Not happy? Get a free rebooking or a full refund.",
     "question": "Have a specific question?",
@@ -279,7 +278,7 @@
   },
   "mobileBar": {
     "reviews": "{count, plural, one {# review} other {# reviews}}",
-    "bookNow": "Book Now"
+    "bookNow": "Request to book"
   },
   "actions": {
     "shareTitle": "{name} on WagStays",
@@ -290,5 +289,13 @@
     "linkCopied": "Link copied!",
     "share": "Share Profile",
     "message": "Message"
+  },
+  "tabs": {
+    "label": "Profile sections",
+    "about": "About",
+    "gallery": "Gallery",
+    "services": "Services & prices",
+    "availability": "Availability",
+    "reviews": "Reviews ({count})"
   }
 }

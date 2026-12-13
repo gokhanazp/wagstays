@@ -5,7 +5,9 @@ import { bookingSelect, sendBookingEmail, type Group } from "./booking";
 
 // Daily booking emails, run by /api/cron/booking-reminders (vercel.json, 22:00 UTC ≈ 6 pm in Toronto):
 //  (a) day-before reminders for CONFIRMED bookings starting tomorrow in the sitter's city time zone;
-//  (b) one nudge to the sitter for requests still PENDING 20 hours after they were made.
+//  (b) one nudge to the sitter for requests still PENDING 20 hours after they were made;
+//  (c) one payment reminder to the pet parent for ACCEPTED requests still unpaid an hour after acceptance.
+// (Accepted requests past their payment deadline are cancelled first by the cron route — lapseUnpaidBookings.)
 // Both are safe to re-run: sendBookingEmail skips anything already sent (EmailLog) for that booking + recipient.
 
 export const NUDGE_AFTER_MS = 20 * 3_600_000;
@@ -52,11 +54,30 @@ export async function selectResponseNudges(now = new Date()): Promise<Group[]> {
   return [...groups.values()].filter((g) => !nudged.has(g.lead.id) && !(g.lead.seriesId && nudgedSeries.has(g.lead.seriesId)));
 }
 
+export const PAY_REMINDER_AFTER_MS = 3_600_000;
+
+/** ACCEPTED, still within the payment window, accepted over an hour ago. One reminder per series (earliest occurrence). */
+export async function selectPaymentReminders(now = new Date()): Promise<Group[]> {
+  const rows = await db.booking.findMany({
+    where: { status: "ACCEPTED", paymentDueAt: { gt: now }, acceptedAt: { lte: new Date(now.getTime() - PAY_REMINDER_AFTER_MS) } },
+    orderBy: [{ startAt: "asc" }, { id: "asc" }],
+    select: bookingSelect,
+  });
+  const groups = new Map<string, Group>();
+  for (const b of rows) {
+    const key = b.seriesId ?? b.id;
+    const g = groups.get(key);
+    if (g) g.members.push(b);
+    else groups.set(key, { lead: b, members: [b] });
+  }
+  return [...groups.values()];
+}
+
 type Counts = Record<string, number>;
 const bump = (c: Counts, k: string) => void (c[k] = (c[k] ?? 0) + 1);
 
 /**
- * Runs both jobs and returns counts per outcome (sent / dev / skipped / optedOut / duplicate / …).
+ * Runs the jobs and returns counts per outcome (sent / dev / skipped / optedOut / duplicate / …).
  * `only` limits the run to these booking ids (test scripts against a shared database).
  */
 export async function runBookingReminders(now = new Date(), only?: string[]) {
@@ -73,5 +94,10 @@ export async function runBookingReminders(now = new Date(), only?: string[]) {
     nudges.requests++;
     bump(nudges, await sendBookingEmail("booking.request.nudge", g));
   }
-  return { reminders, nudges };
+  const payments: Counts = { requests: 0 };
+  for (const g of (await selectPaymentReminders(now)).filter((g) => keep(g.lead.id))) {
+    payments.requests++;
+    bump(payments, await sendBookingEmail("booking.payment.reminder", g));
+  }
+  return { reminders, nudges, payments };
 }

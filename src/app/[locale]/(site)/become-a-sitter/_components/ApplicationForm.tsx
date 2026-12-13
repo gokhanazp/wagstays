@@ -22,6 +22,8 @@ type Props = {
   sidebar: ReactNode;
   /** keys the localStorage draft per account; null = signed-out (anonymous draft) */
   userId?: string | null;
+  /** pet kinds open on the platform — the only ones an applicant can pick */
+  enabledKinds: string[];
 };
 
 const SERVICES: {
@@ -30,8 +32,8 @@ const SERVICES: {
   iconBox: string;
   defaultOn: boolean;
 }[] = [
-  { type: "DOG_WALKING", icon: "directions_walk", iconBox: "bg-primary-fixed text-on-primary-fixed", defaultOn: true },
   { type: "BOARDING", icon: "night_shelter", iconBox: "bg-secondary-fixed text-on-secondary-fixed", defaultOn: true },
+  { type: "DOG_WALKING", icon: "directions_walk", iconBox: "bg-primary-fixed text-on-primary-fixed", defaultOn: true },
   { type: "DROP_IN", icon: "cruelty_free", iconBox: "bg-tertiary-fixed text-on-tertiary-fixed", defaultOn: true },
   { type: "DAY_CARE", icon: "wb_sunny", iconBox: "bg-surface-container-highest text-primary", defaultOn: false },
 ];
@@ -117,7 +119,7 @@ function SectionLabel({ icon, children }: { icon: string; children: ReactNode })
 const phoneOk = (v: string) => v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length === 10;
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
-export function ApplicationForm({ neighbourhoods, prefill, isLoggedIn, sidebar, userId = null }: Props) {
+export function ApplicationForm({ neighbourhoods, prefill, isLoggedIn, sidebar, userId = null, enabledKinds }: Props) {
   const t = useTranslations("apply.form");
   const locale = useLocale();
   const tc = useTranslations("common");
@@ -192,7 +194,7 @@ export function ApplicationForm({ neighbourhoods, prefill, isLoggedIn, sidebar, 
           if (v && bool(v.on) && str(v.price)) svc[s.type] = { on: v.on, price: v.price };
         }
       }
-      const restoredKinds = Array.isArray(d.kinds) ? d.kinds.filter(isPetKind) : null;
+      const restoredKinds = Array.isArray(d.kinds) ? d.kinds.filter(isPetKind).filter((k) => enabledKinds.includes(k)) : null;
       /* eslint-disable react-hooks/set-state-in-effect -- one-off restore from browser storage after hydration */
       setPersonal((p) => ({
         firstName: str(d.firstName) ? d.firstName : p.firstName,
@@ -639,6 +641,7 @@ export function ApplicationForm({ neighbourhoods, prefill, isLoggedIn, sidebar, 
                 </p>
                 <div className="pt-1">
                   <PetKindPicker
+                    allowed={enabledKinds}
                     locked={services.DOG_WALKING.on ? ["DOG"] : []}
                     lockedHint={t("experience.lockedHint")}
                     name="acceptedKinds"

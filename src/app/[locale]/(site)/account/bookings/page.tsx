@@ -9,7 +9,9 @@ import { BOOKING_STATUS_LABELS, type BookingStatus, type ServiceType } from "@/l
 import { BTN, Card, EmptyState, PageHeader, Pager, StatusChip } from "@/components/ui";
 import { SERVICE_ICONS, bookingRef, bookingWhen, quantityText } from "../_lib";
 import { seriesPositions } from "@/lib/booking-series";
+import { lapseUnpaidBookings } from "@/lib/booking-lifecycle";
 import { isStayService } from "@/lib/availability-core";
+import { publicFirstName, publicName } from "@/lib/public-profile";
 
 export async function generateMetadata() {
   const t = await getTranslations("account.meta");
@@ -25,9 +27,9 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 function whereFor(tab: TabKey, ownerId: string, now: Date): Prisma.BookingWhereInput {
-  if (tab === "upcoming") return { ownerId, status: { in: ["PENDING", "CONFIRMED"] }, startAt: { gte: now } };
+  if (tab === "upcoming") return { ownerId, status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] }, startAt: { gte: now } };
   if (tab === "past")
-    return { ownerId, OR: [{ status: "COMPLETED" }, { status: { in: ["PENDING", "CONFIRMED"] }, startAt: { lt: now } }] };
+    return { ownerId, OR: [{ status: "COMPLETED" }, { status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] }, startAt: { lt: now } }] };
   return { ownerId, status: { in: ["CANCELLED", "DECLINED"] } };
 }
 
@@ -39,6 +41,8 @@ export default async function MyBookingsPage({ searchParams }: PageProps<"/[loca
   const [t, tc, locale] = await Promise.all([getTranslations("account"), getTranslations("common"), getLocale()]);
   const tab: TabKey = TABS.find((t) => t.key === one(sp.tab))?.key ?? "upcoming";
   const requestedPage = Math.max(1, Number.parseInt(one(sp.page) ?? "1", 10) || 1);
+  // Accepted requests that weren't paid in time are cancelled when they're next looked at.
+  await lapseUnpaidBookings({ ownerId: user.id });
   const now = new Date();
 
   const counts = await Promise.all(TABS.map((t) => db.booking.count({ where: whereFor(t.key, user.id, now) })));
@@ -127,12 +131,12 @@ export default async function MyBookingsPage({ searchParams }: PageProps<"/[loca
                 <div className="flex items-start gap-space-md">
                   <Link className="shrink-0" href={`/sitters/${b.sitter.slug}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img alt={b.sitter.displayName} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary-fixed" src={b.sitter.avatarUrl} />
+                    <img alt={publicName(b.sitter.displayName)} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary-fixed" src={b.sitter.avatarUrl} />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <div className="flex flex-wrap items-center justify-between gap-x-space-sm gap-y-1">
                       <Link className="font-title-md text-title-md text-on-surface hover:text-primary transition-colors truncate" href={`/sitters/${b.sitter.slug}`}>
-                        {b.sitter.displayName}
+                        {publicName(b.sitter.displayName)}
                       </Link>
                       <StatusChip tone={status.tone}>{status.label}</StatusChip>
                     </div>
@@ -164,7 +168,7 @@ export default async function MyBookingsPage({ searchParams }: PageProps<"/[loca
                   <div className="flex items-start gap-space-sm bg-surface-container-low rounded-xl p-space-sm px-space-md font-body-sm text-body-sm text-on-surface-variant">
                     <span className="material-symbols-outlined text-base text-secondary mt-0.5">format_quote</span>
                     <p className="min-w-0">
-                      <span className="font-semibold text-on-surface">{b.sitter.displayName.split(" ")[0]}:</span> {b.sitterNote}
+                      <span className="font-semibold text-on-surface">{publicFirstName(b.sitter.displayName)}:</span> {b.sitterNote}
                     </p>
                   </div>
                 )}
@@ -175,6 +179,12 @@ export default async function MyBookingsPage({ searchParams }: PageProps<"/[loca
                     <span className="font-label-sm text-label-sm text-on-surface-variant">{bookingRef(b.id)}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-space-xs">
+                    {b.status === "ACCEPTED" && (
+                      <Link className={`${BTN.small} bg-secondary text-on-secondary hover:brightness-95`} href={`/account/bookings/${b.id}/pay`}>
+                        <span className="material-symbols-outlined text-base">lock</span>
+                        {t("bookings.payNow")}
+                      </Link>
+                    )}
                     {needsReview && (
                       <Link className={`${BTN.small} bg-tertiary-fixed text-on-tertiary-fixed-variant hover:brightness-95`} href={`/account/bookings/${b.id}#review`}>
                         <span className="material-symbols-outlined text-base">star</span>

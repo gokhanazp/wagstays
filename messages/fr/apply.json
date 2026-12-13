@@ -16,9 +16,9 @@
     "subtitle": "Joignez-vous à la communauté de soins pour animaux la plus fiable de {city}. Choisissez vos heures, les animaux que vous accueillez et vos tarifs — selon vos conditions.",
     "chips": {
       "free": "100 % gratuit",
-      "coverage": "Couverture de {amount}",
+      "meetGreet": "Rencontrez d'abord les familles",
       "payouts": "Versements hebdo",
-      "support": "Soutien 24/7"
+      "support": "Soutien par courriel"
     },
     "newest": {
       "alt": "Megan R., gardienne WagStays récemment inscrite, qui serre dans ses bras un golden retriever et un chat roux",
@@ -30,7 +30,7 @@
     "earningsTitle": "Revenus mensuels estimés",
     "live": "En direct",
     "commission": "Commission parmi les plus basses: <b>seulement 15 %</b>",
-    "vetCare": "Chaque réservation comprend <b>{coverage} de soins vétérinaires WagShield</b>",
+    "meetGreet": "Rencontrez chaque famille d'abord lors d'une <b>rencontre préalable gratuite</b>",
     "approvalTitle": "Le processus d'approbation",
     "approval": {
       "review": {
@@ -38,7 +38,7 @@
         "text": "Notre équipe de sécurité vérifie vos renseignements en moins de 12 heures."
       },
       "meet": {
-        "title": "Rencontre préalable vidéo de 15 minutes",
+        "title": "Rencontre préalable de 15 minutes par téléphone",
         "text": "Nous discutons de votre amour des animaux et de votre façon de gérer les urgences."
       },
       "live": {
@@ -58,7 +58,7 @@
       },
       "wrong": {
         "q": "Et si quelque chose tourne mal?",
-        "a": "Notre ligne vétérinaire d'urgence 24 h/24, 7 j/7 et jusqu'à {coverage} de soins vétérinaires WagShield par réservation vous protègent. Vous n'êtes jamais seul."
+        "a": "Écrivez tout de suite au propriétaire et envoyez un courriel à notre équipe de soutien aux gardiens: nous donnons suite à chaque signalement. En cas d'urgence médicale, emmenez l'animal à la clinique vétérinaire d'urgence la plus proche à l'aide des coordonnées que le propriétaire vous a fournies."
       }
     },
     "support": {
@@ -123,14 +123,30 @@
       "title": "Services offerts et tarifs",
       "text": "Vous pourrez les modifier en tout temps. Les tarifs suggérés pour votre secteur sont déjà inscrits.",
       "badge": "Fixez vos tarifs",
-      "dropInTitle": "Visites pour chats et à domicile",
+      "dropInTitle": "Visites à domicile",
       "offerAria": "Offrir: {service}",
       "rateAria": "Tarif en dollars: {service}",
       "types": {
-        "DOG_WALKING": { "blurb": "Promenade active de 45 à 60 min", "rateLabel": "Tarif horaire de base:", "unit": "/heure" },
-        "BOARDING": { "blurb": "Séjours de nuit chez vous", "rateLabel": "Tarif de base par nuit:", "unit": "/nuit" },
-        "DROP_IN": { "blurb": "Repas, litière et 30 à 40 min de jeu", "rateLabel": "Tarif par visite:", "unit": "/visite" },
-        "DAY_CARE": { "blurb": "8 h 30 – 18 h 30", "rateLabel": "Tarif de base par jour:", "unit": "/jour" }
+        "DOG_WALKING": {
+          "blurb": "Promenade active de 45 à 60 min",
+          "rateLabel": "Tarif horaire de base:",
+          "unit": "/heure"
+        },
+        "BOARDING": {
+          "blurb": "Séjours de nuit chez vous",
+          "rateLabel": "Tarif de base par nuit:",
+          "unit": "/nuit"
+        },
+        "DROP_IN": {
+          "blurb": "Repas, eau fraîche et 30 à 40 min de jeu",
+          "rateLabel": "Tarif par visite:",
+          "unit": "/visite"
+        },
+        "DAY_CARE": {
+          "blurb": "8 h 30 – 18 h 30",
+          "rateLabel": "Tarif de base par jour:",
+          "unit": "/jour"
+        }
       }
     },
     "experience": {
@@ -158,10 +174,22 @@
       "giantExample": " (dogue allemand, etc.)",
       "certsTitle": "Compétences et certifications",
       "certs": {
-        "certFirstAid": { "title": "Certificat de premiers soins et RCR pour animaux", "blurb": "Savoir exactement quoi faire en cas d'urgence" },
-        "certMedication": { "title": "Médicaments oraux et liquides", "blurb": "Pour les animaux qui suivent un traitement régulier" },
-        "certPuppy": { "title": "Spécialiste chiots et chatons", "blurb": "Propreté et gestion des animaux très énergiques" },
-        "certBehaviour": { "title": "Comportement / chiens réactifs", "blurb": "Travail avec des animaux anxieux ou réactifs" }
+        "certFirstAid": {
+          "title": "Certificat de premiers soins et RCR pour animaux",
+          "blurb": "Savoir exactement quoi faire en cas d'urgence"
+        },
+        "certMedication": {
+          "title": "Médicaments oraux et liquides",
+          "blurb": "Pour les animaux qui suivent un traitement régulier"
+        },
+        "certPuppy": {
+          "title": "Spécialiste chiots et chatons",
+          "blurb": "Propreté et gestion des animaux très énergiques"
+        },
+        "certBehaviour": {
+          "title": "Comportement / chiens réactifs",
+          "blurb": "Travail avec des animaux anxieux ou réactifs"
+        }
       }
     },
     "home": {
@@ -169,9 +197,18 @@
       "text": "Pour la pension et la garderie surtout, les détails de votre domicile comptent beaucoup pour les propriétaires.",
       "whereTitle": "Où les animaux séjourneront",
       "types": {
-        "HOUSE_WITH_YARD": { "title": "Maison avec cour", "blurb": "Espace privé entièrement clôturé" },
-        "APARTMENT": { "title": "Appartement", "blurb": "Salon spacieux, immeuble avec ascenseur" },
-        "CONDO_BALCONY": { "title": "Condo avec balcon grillagé", "blurb": "Filet de balcon sécuritaire pour chats" }
+        "HOUSE_WITH_YARD": {
+          "title": "Maison avec cour",
+          "blurb": "Espace privé entièrement clôturé"
+        },
+        "APARTMENT": {
+          "title": "Appartement",
+          "blurb": "Salon spacieux, immeuble avec ascenseur"
+        },
+        "CONDO_BALCONY": {
+          "title": "Condo avec balcon grillagé",
+          "blurb": "Filet de balcon sécuritaire pour chats"
+        }
       },
       "safetyTitle": "Sécurité et aménagement du domicile",
       "criteria": {
@@ -200,7 +237,7 @@
       "title": "Présentez-vous (bio)",
       "text": "Les propriétaires lisent cette partie de votre profil en premier. Plus elle est chaleureuse et détaillée, plus vite vous obtiendrez votre première réservation.",
       "aria": "Votre bio",
-      "placeholder": "p. ex. Bonjour! J'ai grandi avec des chats et des chiens et je garde les animaux de mes voisins depuis six ans. J'ai un chat tigré calme et entièrement vacciné à la maison, j'envoie des photos et des vidéos chaque jour, et je suis attentive aux régimes spéciaux et aux traitements…",
+      "placeholder": "p. ex. Bonjour! J'ai grandi avec des chats et des chiens et je garde les animaux de mes voisins depuis six ans. J'ai un chat tigré calme et entièrement vacciné à la maison, j'envoie des nouvelles par message chaque jour, et je suis attentive aux régimes spéciaux et aux traitements…",
       "great": "Excellente bio — les propriétaires vont l'adorer!",
       "aim": "Visez au moins {min} caractères",
       "more": "{count, plural, one {Encore # caractère} other {Encore # caractères}}",
@@ -284,7 +321,7 @@
     "picker": {
       "booked": "Réservée: <b>{label}</b>",
       "change": "Changer l'heure",
-      "emailNote": "Nous vous enverrons par courriel un lien Google Meet et un rappel 30 minutes avant.",
+      "emailNote": "Nous vous appellerons au numéro indiqué dans votre demande. Vous préférez une rencontre en personne? Répondez simplement à notre courriel de confirmation.",
       "suggested": "Heures proposées pour demain:",
       "keep": "Garder l'heure actuelle",
       "another": "Besoin d'une autre heure?",
@@ -356,8 +393,8 @@
       "docs": "{count}/2 documents téléversés"
     },
     "step2": {
-      "title": "2. Rencontre préalable en ligne de 15 minutes",
-      "text": "Discutez brièvement sur Google Meet avec notre coordonnatrice de la communauté WagStays et posez-lui toutes vos questions."
+      "title": "2. Rencontre préalable de 15 minutes",
+      "text": "Discutez brièvement par téléphone (ou en personne, si vous préférez) avec notre coordonnatrice de la communauté WagStays et posez-lui toutes vos questions."
     },
     "step3": {
       "title": "3. Badge WagStays et activation du profil",
@@ -379,7 +416,7 @@
       "target": "Revenus mensuels visés",
       "sessions": "Avec environ 14 séances par semaine",
       "perMonth": "/ mois",
-      "coverage": "Chaque service est couvert par jusqu'à {amount} de soins vétérinaires WagShield."
+      "meetGreet": "Les propriétaires peuvent vous rencontrer lors d'une rencontre préalable gratuite avant leur première réservation."
     },
     "community": {
       "activeSitters": "1 200+ gardiens actifs",
@@ -393,8 +430,8 @@
         "duration": "15 min",
         "points": "+100 points de profil",
         "title": "Wag Academy: notions de comportement et guide de premiers soins",
-        "text": "Une courte série vidéo sur la tension de la laisse, le premier contact avec les chiens timides et la gestion des urgences.",
-        "cta": "Voir les leçons"
+        "text": "Un court guide écrit sur la tension de la laisse, le premier contact avec les chiens timides et la gestion des urgences.",
+        "cta": "Lire le guide"
       },
       "community": {
         "badge": "Communauté",

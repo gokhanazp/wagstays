@@ -1,7 +1,7 @@
 {
   "meta": {
     "defaultTitle": "WagStays — Gardiens d'animaux et promeneurs de chiens de confiance à Toronto",
-    "description": "Réservez des gardiens d'animaux et des promeneurs de chiens vérifiés et attentionnés près de chez vous à Toronto. Chaque gardien est examiné par notre équipe, avec une rencontre préalable gratuite et une couverture vétérinaire à chaque réservation."
+    "description": "Réservez des gardiens vérifiés et attentionnés pour la pension de nuit et la promenade de chiens près de chez vous à Toronto. Chaque gardien est examiné par notre équipe, avec une rencontre préalable gratuite et des prix clairs avant de réserver."
   },
   "nav": {
     "findSitter": "Trouver un gardien",
@@ -56,17 +56,16 @@
     "ourServices": "Nos services",
     "services": {
       "dogWalking": "Promenade de chiens",
-      "catVisits": "Visites pour chats",
+      "catVisits": "Visites à domicile",
       "boarding": "Pension à domicile",
       "dayCare": "Garderie pour chiens",
       "pricing": "Nos tarifs expliqués"
     },
     "safety": "Sécurité et normes",
     "trust": {
-      "vetCover": "Couverture vétérinaire de {amount}",
-      "verified": "Gardiens vérifiés",
-      "support": "Soutien en direct 24 h/24, 7 j/7",
-      "payments": "Paiements sécurisés"
+      "verified": "Gardiens examinés",
+      "support": "Soutien par courriel",
+      "meetGreet": "Rencontre préalable gratuite"
     },
     "newsletterTitle": "Le Wag mensuel",
     "newsletterText": "Conseils, guides de soins et offres exclusives — directement dans votre boîte de réception.",
@@ -196,6 +195,7 @@
     "bookingStatus": {
       "DRAFT": "Brouillon",
       "PENDING": "En attente du gardien",
+      "ACCEPTED": "En attente du paiement",
       "CONFIRMED": "Confirmée",
       "DECLINED": "Refusée",
       "COMPLETED": "Terminée",

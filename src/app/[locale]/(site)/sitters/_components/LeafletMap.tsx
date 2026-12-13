@@ -4,8 +4,9 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useLocale } from "next-intl";
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { Circle, MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import { formatMoney } from "@/lib/format";
+import { APPROX_RADIUS_M } from "@/lib/public-profile";
 import type { MapPin } from "./map-types";
 
 const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -27,11 +28,10 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 function pinIcon(pin: MapPin, active: boolean, locale: string) {
   const price = esc(formatMoney(pin.priceCents, { locale }));
   const html = active
-    ? `<div class="ws-pin -translate-x-1/2 -translate-y-full w-max">
+    ? `<div class="ws-pin -translate-x-1/2 -translate-y-1/2 w-max">
          <div class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold shadow-lg flex items-center gap-1 transition-all hover:scale-110">
            <span class="material-symbols-outlined text-sm">pets</span><span>${price}</span>
          </div>
-         <div class="w-3 h-3 bg-primary rotate-45 mx-auto -mt-1.5 shadow-sm"></div>
        </div>`
     : `<div class="ws-pin -translate-x-1/2 -translate-y-1/2 w-max">
          <div class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-bold shadow-md flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all">
@@ -98,6 +98,19 @@ export default function LeafletMap({
       zoomControl={false}
     >
       <TileLayer {...TILES} />
+      {/* Pins sit on an approximate point (lib/public-profile approxPoint); the selected sitter gets a soft
+          "somewhere around here" circle instead of an exact location. */}
+      {pins
+        .filter((p) => p.id === selectedId)
+        .map((p) => (
+          <Circle
+            center={[p.lat, p.lng]}
+            interactive={false}
+            key={`area-${p.id}`}
+            pathOptions={{ color: "#226150", weight: 1, opacity: 0.5, fillColor: "#226150", fillOpacity: 0.12 }}
+            radius={APPROX_RADIUS_M}
+          />
+        ))}
       {pins.map((p) => (
         <Marker
           eventHandlers={{ click: () => onSelect(p.id) }}

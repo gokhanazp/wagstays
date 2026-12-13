@@ -33,11 +33,11 @@
     "button": "Review request"
   },
   "confirmed": {
-    "subject": "{sitter} accepted your booking 🎉",
+    "subject": "Booking confirmed: {pets} with {sitter} 🎉",
     "title": "Your booking is confirmed",
-    "preheader": "{sitter} is all set to care for {pets}.",
-    "body": "Great news! {sitter} accepted {pets}'s {noun}.",
-    "bodySeries": "Great news! {sitter} accepted {series} for {pets}.",
+    "preheader": "Payment received. {sitter} is all set to care for {pets}.",
+    "body": "Payment received — {pets}'s {noun} with {sitter} is confirmed.",
+    "bodySeries": "Payment received — {series} with {sitter} for {pets} are confirmed.",
     "tip": "You can message {sitter} any time from your booking.",
     "button": "View booking"
   },
@@ -59,7 +59,9 @@
     "bodyByAdmin": "WagStays cancelled {pets}'s {noun}. If you have any questions, our support team is happy to help.",
     "points": "{amount} in WagPoints is back in your wallet.",
     "buttonView": "View booking",
-    "buttonFind": "Find another sitter"
+    "buttonFind": "Find another sitter",
+    "subjectByLapse": "{pets}'s {noun} request expired",
+    "bodyByLapse": "Payment for {pets}'s {noun} wasn't completed in time, so the request was cancelled and the dates are free again."
   },
   "completed": {
     "ownerSubject": "How was {pets}'s {noun} with {sitter}?",
@@ -83,6 +85,31 @@
     "sitterTitle": "You're on tomorrow",
     "sitterPreheader": "{pets}'s {noun} starts tomorrow.",
     "sitterBody": "Just a reminder that you're caring for {pets} tomorrow. The booking page has the meeting address and care notes.",
+    "button": "View booking"
+  },
+  "accepted": {
+    "subject": "{sitter} accepted — complete payment by {time}",
+    "title": "Your request was accepted 🎉",
+    "preheader": "Pay by {time} to confirm {pets}'s {noun}.",
+    "body": "Great news! {sitter} accepted {pets}'s {noun}. Complete payment by {time} to confirm it.",
+    "bodySeries": "Great news! {sitter} accepted {series} for {pets}. One payment confirms them all — please pay by {time}.",
+    "lapse": "If payment isn't completed in time, the request expires and the dates are released.",
+    "button": "Pay now"
+  },
+  "payReminder": {
+    "subject": "Reminder: pay by {time} to keep {pets}'s booking",
+    "title": "Your booking isn't confirmed yet",
+    "preheader": "{sitter} is holding the dates until {time}.",
+    "body": "{sitter} accepted {pets}'s {noun} and is holding the dates for you. Complete payment by {time} to confirm it.",
+    "bodySeries": "{sitter} accepted {series} for {pets} and is holding the dates for you. Complete payment by {time} to confirm them."
+  },
+  "confirmedSitter": {
+    "subject": "{owner} paid — booking confirmed",
+    "title": "Booking confirmed",
+    "preheader": "{owner} paid for {pets}'s {noun}.",
+    "body": "{owner} completed payment, so {pets}'s {noun} is confirmed. The meeting address and contacts are now on the booking page.",
+    "bodySeries": "{owner} completed payment for {series} with {pets} — they're all confirmed. The meeting address and contacts are now on the booking page.",
+    "tip": "Questions before the day? Message {owner} from the booking.",
     "button": "View booking"
   }
 }

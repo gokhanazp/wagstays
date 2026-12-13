@@ -39,7 +39,7 @@ export async function BookingCard({
   const statusKey = (b.status in BOOKING_STATUS_LABELS ? b.status : "DRAFT") as BookingStatus;
   const status = BOOKING_STATUS_LABELS[statusKey];
   const size = b.pet.size ? tc(petSizeKey(b.pet.size)) : null;
-  const actorLabel = (a: string | null) => (a === "OWNER" || a === "SITTER" || a === "ADMIN" ? t(`actor.${a}`) : (a ?? "").toLowerCase() || "—");
+  const actorLabel = (a: string | null) => (a === "OWNER" || a === "SITTER" || a === "ADMIN" || a === "SYSTEM" ? t(`actor.${a}`) : (a ?? "").toLowerCase() || "—");
   const pets = bookingPets(b);
   const multi = pets.length > 1;
   return (

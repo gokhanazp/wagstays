@@ -25,9 +25,9 @@ import {
   visitSlots,
   type AvailabilitySnapshot,
 } from "@/lib/availability-core";
-import type { ServiceType } from "@/lib/constants";
+import { SERVICE_TYPES, type ServiceType } from "@/lib/constants";
 import { formatMoney } from "@/lib/format";
-import { priceBooking, type Fees } from "@/lib/pricing";
+import { priceBooking, serviceFeePercent, type Fees } from "@/lib/pricing";
 import { holidaysForDates } from "@/lib/holidays";
 import { isPuppy, petCountBlockReason, petLimit, quoteBooking } from "@/lib/quote";
 import { explainLine, feeExplanations, perBookingPhrase, priceLineLabel } from "@/lib/price-details";
@@ -60,7 +60,7 @@ export type WidgetPet = {
 type ProfileT = ReturnType<typeof useTranslations<"profile">>;
 type CommonT = ReturnType<typeof useTranslations<"common">>;
 
-const SERVICE_KEYS = ["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"] as const;
+const SERVICE_KEYS = SERVICE_TYPES;
 const isServiceKey = (v: string): v is ServiceType => (SERVICE_KEYS as readonly string[]).includes(v);
 const UNITS = ["WALK", "NIGHT", "DAY", "VISIT"] as const;
 const isUnit = (u: string): u is (typeof UNITS)[number] => (UNITS as readonly string[]).includes(u);
@@ -166,7 +166,8 @@ export function BookingWidget({
   const firstDay = (s: WidgetService | undefined) =>
     (s && nextBookableDay(snap, minDate > today ? minDate : today, s.type, s.durationMins, now, 120)) ?? addDays(today, 1);
 
-  const [serviceId, setServiceId] = useState(() => (services.find((s) => s.type === "DOG_WALKING") ?? services[0])?.id ?? "");
+  // Default: the first offered service in platform order (Overnight Boarding first).
+  const [serviceId, setServiceId] = useState(() => (SERVICE_TYPES.map((t) => services.find((s) => s.type === t)).find(Boolean) ?? services[0])?.id ?? "");
   const [petIds, setPetIds] = useState<string[]>(() => [(pets?.find((p) => !p.blocked) ?? pets?.[0])?.id].filter((x): x is string => !!x));
   const [date, setDate] = useState(() => firstDay(services.find((s) => s.id === serviceId)));
   // stays start with a full default range (1 night / 1 day) so the next calendar click starts a new range
@@ -307,12 +308,20 @@ export function BookingWidget({
   return (
     <>
       <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-xl flex flex-col gap-space-lg relative overflow-hidden" id="booking-card">
-        <div className="flex items-center justify-between pb-space-sm border-b border-outline-variant/30">
-          <div>
-            <span className="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider block">{t("booking.fastSecure")}</span>
-            <h3 className="font-headline-sm text-headline-sm text-on-surface">{t("booking.title", { name: firstName })}</h3>
+        {/* Price summary */}
+        <div className="flex items-end justify-between gap-space-sm pb-space-md border-b border-outline-variant/30" data-testid="widget-summary">
+          <div className="min-w-0">
+            <h2 className="font-title-md text-title-md text-on-surface font-bold">{t("booking.title", { name: firstName })}</h2>
+            <p className="mt-1 flex items-baseline gap-1">
+              <span className="font-headline-md text-headline-md text-primary font-extrabold leading-none">{money(service.priceCents)}</span>
+              <span className="font-label-md text-label-md text-on-surface-variant">/ {unitName(service.unit, tc)}</span>
+            </p>
+            <span className="font-label-sm text-label-sm text-on-surface-variant">
+              {isServiceKey(service.type) ? tc(`enums.service.${service.type}`) : service.type}
+              {optionSuffix(service, t, tc) ? ` · ${optionSuffix(service, t, tc)}` : ""}
+            </span>
           </div>
-          <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
             <span className="material-symbols-outlined">calendar_month</span>
           </div>
         </div>
@@ -323,135 +332,51 @@ export function BookingWidget({
             go(false);
           }}
         >
+          {/* Service tabs */}
           <div className="flex flex-col gap-1.5">
-            <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" htmlFor="service-select">
-              <span>{t("booking.serviceType")}</span>
-              <span className="text-primary font-bold">
-                {t("booking.pricePer", { amount: money(service.priceCents), unit: isUnit(service.unit) ? tc(`enums.unit.${service.unit}`) : service.unit.toLowerCase() })}
-              </span>
-            </label>
-            <Select
-              className="w-full h-12 pl-4 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface text-left focus:outline-none focus:bg-surface-container focus-visible:ring-[3px] focus-visible:ring-primary-container/15 transition-all cursor-pointer"
-              id="service-select"
-              onChange={changeService}
-              options={services.map((s) => ({
-                value: s.id,
-                label: `${isServiceKey(s.type) ? tc(`enums.service.${s.type}`) : s.type} (${optionSuffix(s, t, tc)}) - ${money(s.priceCents)}`,
-                icon: SERVICE_ICONS[s.type as ServiceType],
-              }))}
-              value={service.id}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between gap-2">
-              <span>{limit > 1 ? t("booking.yourPets") : t("booking.yourPet")}</span>
-              {limit > 1 && loggedIn && pets.length > 1 && (
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-                  {t("booking.selectedOf", { count: selectedPets.length, limit })}
-                </span>
-              )}
+            <span className="font-label-md text-label-md text-on-surface font-semibold" id="service-label">
+              {t("booking.serviceType")}
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {loggedIn && pets.length > 0 ? (
-                pets.map((p) => {
-                  const active = petIds.includes(p.id);
-                  const reason = petReason(p);
-                  const full = limit > 1 && !active && selectedPets.length >= limit;
-                  return (
-                    <button
-                      aria-describedby={reason ? `pet-reason-${p.id}` : undefined}
-                      aria-pressed={active}
-                      className={`grow basis-40 min-w-0 py-1.5 pl-1.5 pr-3 rounded-xl font-label-md text-label-md flex items-center justify-between gap-1 transition-colors ${
-                        reason
-                          ? "bg-surface-container-low text-outline line-through decoration-outline/60 cursor-not-allowed"
-                          : active
-                            ? "bg-primary-container text-on-primary-container shadow-sm"
-                            : full
-                              ? "bg-surface-container-low text-outline cursor-not-allowed"
-                              : "bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
-                      }`}
-                      data-pet-chip={p.id}
-                      disabled={!!reason || full}
-                      key={p.id}
-                      onClick={() => togglePet(p.id)}
-                      title={reason ?? (full ? t("booking.limitTitle", { limit }) : undefined)}
-                      type="button"
-                    >
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <span className="w-7 h-7 rounded-full overflow-hidden bg-surface-container-lowest/70 flex items-center justify-center shrink-0">
-                          {p.photoUrl && !reason ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img alt="" className="w-full h-full object-cover" src={p.photoUrl} />
-                          ) : (
-                            <span className="material-symbols-outlined text-base">{reason ? "block" : p.icon}</span>
-                          )}
-                        </span>
-                        <span className="truncate">{petLabel(p, t)}</span>
+            <div
+              aria-labelledby="service-label"
+              className="grid grid-cols-2 gap-2"
+              onKeyDown={(e) => {
+                const i = services.findIndex((s) => s.id === service.id);
+                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const next = services[(i + step + services.length) % services.length];
+                changeService(next.id);
+                (e.currentTarget.querySelector(`[data-service="${next.id}"]`) as HTMLButtonElement | null)?.focus();
+              }}
+              role="radiogroup"
+            >
+              {services.map((s) => {
+                const on = s.id === service.id;
+                return (
+                  <button
+                    aria-checked={on}
+                    className={`min-w-0 p-2.5 rounded-xl flex items-center gap-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      on ? "bg-primary-container text-on-primary-container shadow-sm" : "bg-surface-container-low hover:bg-surface-container text-on-surface"
+                    }`}
+                    data-service={s.id}
+                    key={s.id}
+                    onClick={() => changeService(s.id)}
+                    role="radio"
+                    tabIndex={on ? 0 : -1}
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-xl shrink-0">{SERVICE_ICONS[s.type as ServiceType] ?? "pets"}</span>
+                    <span className="flex flex-col min-w-0">
+                      <span className="font-label-md text-label-md font-semibold leading-tight">{isServiceKey(s.type) ? tc(`enums.service.${s.type}`) : s.type}</span>
+                      <span className={`font-label-sm text-label-sm ${on ? "" : "text-on-surface-variant"}`}>
+                        {t("booking.pricePer", { amount: money(s.priceCents), unit: unitName(s.unit, tc) })}
                       </span>
-                      {active && !reason && <span className="material-symbols-outlined text-base">check_circle</span>}
-                    </button>
-                  );
-                })
-              ) : (
-                <Link
-                  className="flex-1 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-between transition-colors"
-                  href={loggedIn ? `/account/pets/new?next=${encodeURIComponent(profilePath)}` : `/login?next=${encodeURIComponent(profilePath)}`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-base">pets</span>
-                    {t("booking.addPet")}
-                  </span>
-                  <span className="material-symbols-outlined text-base">arrow_forward</span>
-                </Link>
-              )}
-              <Link
-                aria-label={t("booking.addNewPet")}
-                className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-center transition-colors"
-                href={loggedIn ? `/account/pets/new?next=${encodeURIComponent(profilePath)}` : `/login?next=${encodeURIComponent(profilePath)}`}
-                title={t("booking.addNewPet")}
-              >
-                <span className="material-symbols-outlined text-lg">add</span>
-              </Link>
-            </div>
-            {loggedIn && (addNotes.length > 0 || limitReached) && (
-              <ul aria-live="polite" className="flex flex-col gap-0.5" data-testid="pet-add-notes">
-                {addNotes.map((n) => (
-                  <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" key={n}>
-                    <span className="material-symbols-outlined text-sm text-primary">add_circle</span>
-                    <span>{n}</span>
-                  </li>
-                ))}
-                {limitReached && (
-                  <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" data-testid="pet-limit-note">
-                    <span className="material-symbols-outlined text-sm text-secondary">info</span>
-                    <span>
-                      {t("booking.takesUpTo", { name: firstName, limit, phrase: perBookingPhrase(type, limit, locale) })}
                     </span>
-                  </li>
-                )}
-              </ul>
-            )}
-            {loggedIn && service && limit === 1 && pets.filter((p) => !petReason(p)).length > 1 && (
-              <p className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" data-testid="one-pet-note">
-                <span className="material-symbols-outlined text-sm text-secondary">info</span>
-                <span>{petCountBlockReason(service, 2, firstName, locale)}.</span>
-              </p>
-            )}
-            {pets?.some((p) => petReason(p)) && (
-              <ul className="flex flex-col gap-0.5">
-                {pets
-                  .filter((p) => petReason(p))
-                  .map((p) => (
-                    <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" id={`pet-reason-${p.id}`} key={p.id}>
-                      <span className="material-symbols-outlined text-sm text-secondary">info</span>
-                      <span>
-                        {p.name}: {petReason(p)}.
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {stay ? (
@@ -574,6 +499,117 @@ export function BookingWidget({
             </div>
           )}
 
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between gap-2">
+              <span>{limit > 1 ? t("booking.yourPets") : t("booking.yourPet")}</span>
+              {limit > 1 && loggedIn && pets.length > 1 && (
+                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+                  {t("booking.selectedOf", { count: selectedPets.length, limit })}
+                </span>
+              )}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {loggedIn && pets.length > 0 ? (
+                pets.map((p) => {
+                  const active = petIds.includes(p.id);
+                  const reason = petReason(p);
+                  const full = limit > 1 && !active && selectedPets.length >= limit;
+                  return (
+                    <button
+                      aria-describedby={reason ? `pet-reason-${p.id}` : undefined}
+                      aria-pressed={active}
+                      className={`grow basis-40 min-w-0 py-1.5 pl-1.5 pr-3 rounded-xl font-label-md text-label-md flex items-center justify-between gap-1 transition-colors ${
+                        reason
+                          ? "bg-surface-container-low text-outline line-through decoration-outline/60 cursor-not-allowed"
+                          : active
+                            ? "bg-primary-container text-on-primary-container shadow-sm"
+                            : full
+                              ? "bg-surface-container-low text-outline cursor-not-allowed"
+                              : "bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
+                      }`}
+                      data-pet-chip={p.id}
+                      disabled={!!reason || full}
+                      key={p.id}
+                      onClick={() => togglePet(p.id)}
+                      title={reason ?? (full ? t("booking.limitTitle", { limit }) : undefined)}
+                      type="button"
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <span className="w-7 h-7 rounded-full overflow-hidden bg-surface-container-lowest/70 flex items-center justify-center shrink-0">
+                          {p.photoUrl && !reason ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img alt="" className="w-full h-full object-cover" src={p.photoUrl} />
+                          ) : (
+                            <span className="material-symbols-outlined text-base">{reason ? "block" : p.icon}</span>
+                          )}
+                        </span>
+                        <span className="truncate">{petLabel(p, t)}</span>
+                      </span>
+                      {active && !reason && <span className="material-symbols-outlined text-base">check_circle</span>}
+                    </button>
+                  );
+                })
+              ) : (
+                <Link
+                  className="flex-1 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-between transition-colors"
+                  href={loggedIn ? `/account/pets/new?next=${encodeURIComponent(profilePath)}` : `/login?next=${encodeURIComponent(profilePath)}`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-base">pets</span>
+                    {t("booking.addPet")}
+                  </span>
+                  <span className="material-symbols-outlined text-base">arrow_forward</span>
+                </Link>
+              )}
+              <Link
+                aria-label={t("booking.addNewPet")}
+                className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-center transition-colors"
+                href={loggedIn ? `/account/pets/new?next=${encodeURIComponent(profilePath)}` : `/login?next=${encodeURIComponent(profilePath)}`}
+                title={t("booking.addNewPet")}
+              >
+                <span className="material-symbols-outlined text-lg">add</span>
+              </Link>
+            </div>
+            {loggedIn && (addNotes.length > 0 || limitReached) && (
+              <ul aria-live="polite" className="flex flex-col gap-0.5" data-testid="pet-add-notes">
+                {addNotes.map((n) => (
+                  <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" key={n}>
+                    <span className="material-symbols-outlined text-sm text-primary">add_circle</span>
+                    <span>{n}</span>
+                  </li>
+                ))}
+                {limitReached && (
+                  <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" data-testid="pet-limit-note">
+                    <span className="material-symbols-outlined text-sm text-secondary">info</span>
+                    <span>
+                      {t("booking.takesUpTo", { name: firstName, limit, phrase: perBookingPhrase(type, limit, locale) })}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
+            {loggedIn && service && limit === 1 && pets.filter((p) => !petReason(p)).length > 1 && (
+              <p className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" data-testid="one-pet-note">
+                <span className="material-symbols-outlined text-sm text-secondary">info</span>
+                <span>{petCountBlockReason(service, 2, firstName, locale)}.</span>
+              </p>
+            )}
+            {pets?.some((p) => petReason(p)) && (
+              <ul className="flex flex-col gap-0.5">
+                {pets
+                  .filter((p) => petReason(p))
+                  .map((p) => (
+                    <li className="flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" id={`pet-reason-${p.id}`} key={p.id}>
+                      <span className="material-symbols-outlined text-sm text-secondary">info</span>
+                      <span>
+                        {p.name}: {petReason(p)}.
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
+
           {countBlocked && (
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-error-container/60 text-on-error-container font-label-sm text-label-sm" role="alert">
               <span className="material-symbols-outlined text-base">error</span>
@@ -618,14 +654,7 @@ export function BookingWidget({
             })}
             <div className="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
               <span className="flex items-center gap-1">
-                {t("booking.vetCover")}
-                <InfoTip body={feeText.wagShield.body} title={feeText.wagShield.title} />
-              </span>
-              <span className="font-semibold text-on-surface">{money(price.protectionFeeCents)}</span>
-            </div>
-            <div className="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
-              <span className="flex items-center gap-1">
-                {t("booking.serviceFee")}
+                {t("booking.serviceFee", { pct: serviceFeePercent(fees.serviceFeeBps, locale) })}
                 <InfoTip body={feeText.serviceFee.body} title={feeText.serviceFee.title} />
               </span>
               <span className="font-semibold text-on-surface">{money(price.serviceFeeCents)}</span>

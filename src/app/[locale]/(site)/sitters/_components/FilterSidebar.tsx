@@ -14,7 +14,7 @@ import { useSearchNav } from "./useSearchNav";
 
 type Flag = "yard" | "smokeFree" | "noPets" | "noKids" | "superSitter" | "vet" | "trainer" | "idVerified";
 
-const SERVICE_ROWS: ServiceType[] = ["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"];
+const SERVICE_ROWS: ServiceType[] = ["BOARDING", "DOG_WALKING", "DAY_CARE", "DROP_IN"];
 
 const HOME_ROWS = ["yard", "smokeFree", "noPets", "noKids"] as const satisfies readonly Flag[];
 
@@ -37,6 +37,7 @@ export function FilterSidebar({
   serviceCounts,
   medicalCount,
   kindCounts,
+  enabledKinds,
   total,
 }: {
   filters: SearchFilters;
@@ -45,6 +46,8 @@ export function FilterSidebar({
   serviceCounts: Record<ServiceType, number>;
   medicalCount: number;
   kindCounts: Record<PetKind, number>;
+  /** pet kinds open on the platform; the pet-type filter is hidden when only one is open */
+  enabledKinds: readonly PetKind[];
   /** results for the current filters ("Show 12 sitters" in the mobile sheet) */
   total: number;
 }) {
@@ -209,11 +212,12 @@ export function FilterSidebar({
       </p>
     </div>
 
-    {/* Pet types (sitter must accept every selected kind) */}
+    {/* Pet types (sitter must accept every selected kind); hidden while a single kind is open */}
+    {enabledKinds.length > 1 && (
     <div className="flex flex-col gap-space-sm pt-space-xs">
       <span className="font-label-lg text-label-lg text-on-surface">{t("filters.petType")}</span>
       <div className="flex flex-wrap gap-space-xs">
-        {PET_KINDS.filter((k) => kindCounts[k] > 0 || filters.pets.includes(k)).map((k) => {
+        {PET_KINDS.filter((k) => enabledKinds.includes(k) && (kindCounts[k] > 0 || filters.pets.includes(k))).map((k) => {
           const on = filters.pets.includes(k);
           return (
             <button
@@ -231,6 +235,7 @@ export function FilterSidebar({
         })}
       </div>
     </div>
+    )}
 
     {/* Pet Size Acceptance */}
     <div className={`flex flex-col gap-space-sm pt-space-xs ${showSizes ? "" : "hidden"}`}>

@@ -60,9 +60,8 @@ export const SERVICE_DEFAULT_PRICE: Record<ServiceType, number> = {
 /** Material Symbols a sitter may choose for search-card tags. */
 export const TAG_ICONS: { icon: string; label: string }[] = [
   { icon: "yard", label: "Yard" },
-  { icon: "location_searching", label: "GPS" },
   { icon: "photo_camera", label: "Photos" },
-  { icon: "videocam", label: "Video" },
+  { icon: "chat", label: "Messages" },
   { icon: "medical_services", label: "Medical" },
   { icon: "smoke_free", label: "Smoke-free" },
   { icon: "child_care", label: "Children" },
@@ -79,9 +78,8 @@ export const TAG_ICONS: { icon: string; label: string }[] = [
 
 const TAG_ICON_KEYS: Record<string, keyof typeof en.lib.tagIcons> = {
   yard: "yard",
-  location_searching: "gps",
   photo_camera: "photos",
-  videocam: "video",
+  chat: "messages",
   medical_services: "medical",
   smoke_free: "smokeFree",
   child_care: "children",

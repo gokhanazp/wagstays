@@ -7,7 +7,7 @@ import { addDays, todayIn } from "@/lib/availability-core";
 import { formatMoney } from "@/lib/format";
 import { holidaysForDates, holidaysForYear } from "@/lib/holidays";
 import { holidayDateLabel, priceLineLabel } from "@/lib/price-details";
-import { priceBooking, type Fees } from "@/lib/pricing";
+import { priceBooking, serviceFeePercent, type Fees } from "@/lib/pricing";
 import { DEFAULT_CITY_SLUG, getActiveCity } from "@/lib/queries";
 import { quoteBooking, type QuoteService, type QuotePet } from "@/lib/quote";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
@@ -47,11 +47,7 @@ async function Receipt({ ex, fees, taxRateBps }: { ex: Example; fees: Fees; taxR
         </div>
       ))}
       <div className={`${row} text-on-surface-variant`}>
-        <span>{t("wagShield")}</span>
-        <span className="font-semibold text-on-surface">{money(p.protectionFeeCents)}</span>
-      </div>
-      <div className={`${row} text-on-surface-variant`}>
-        <span>{t("serviceFee")}</span>
+        <span>{t("serviceFee", { pct: serviceFeePercent(fees.serviceFeeBps, locale) })}</span>
         <span className="font-semibold text-on-surface">{money(p.serviceFeeCents)}</span>
       </div>
       <div className={`${row} text-on-surface-variant`}>
@@ -139,10 +135,12 @@ export default async function PricingPage() {
     },
   };
   const oneWalk = priceBooking({ subtotalCents: WALK.priceCents, taxRateBps, fees });
+  // The live service fee percentage (Admin → Settings), e.g. "10%".
+  const feePct = serviceFeePercent(fees.serviceFeeBps, locale);
 
   const faqs = (["charged", "percent", "secondPet", "holidays", "puppy", "weekly", "cancel", "earns"] as const).map((k) => ({
     q: t(`faq.${k}Q`),
-    a: k === "percent" ? t("faq.percentA", { fee: exact(fees.serviceFeeCents), cover: exact(fees.wagShieldFeeCents) }) : t(`faq.${k}A`),
+    a: k === "percent" ? t("faq.percentA", { pct: feePct }) : t(`faq.${k}A`),
   }));
 
   const nav = [
@@ -172,7 +170,7 @@ export default async function PricingPage() {
           </span>
           <h1 className="font-headline-lg text-headline-lg text-on-surface">{t("hero.title")}</h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-            {t("hero.intro")}
+            {t("hero.intro", { pct: feePct })}
           </p>
           <nav aria-label={t("hero.navLabel")} className="flex flex-wrap gap-space-xs pt-space-xs">
             {nav.map(([id, label]) => (
@@ -190,11 +188,10 @@ export default async function PricingPage() {
 
       <div className="max-w-[960px] mx-auto px-margin-mobile md:px-margin py-space-lg md:py-space-xl flex flex-col gap-space-lg">
         <Section icon="receipt_long" id="what-you-pay" title={t("whatYouPay.title")}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
             {[
               { icon: "payments", t: t("whatYouPay.sitterPrice"), d: t("whatYouPay.sitterPriceText") },
-              { icon: "health_and_safety", t: t("whatYouPay.wagShield", { amount: exact(fees.wagShieldFeeCents) }), d: t("whatYouPay.wagShieldText", { amount: fmt(fees.vetCoverageCents) }) },
-              { icon: "storefront", t: t("whatYouPay.serviceFee", { amount: exact(fees.serviceFeeCents) }), d: t("whatYouPay.serviceFeeText") },
+              { icon: "storefront", t: t("whatYouPay.serviceFee", { pct: feePct }), d: t("whatYouPay.serviceFeeText", { pct: feePct }) },
               { icon: "account_balance", t: t("whatYouPay.hst", { rate: taxPct }), d: t("whatYouPay.hstText") },
             ].map((x) => (
               <div className="flex items-start gap-space-sm p-space-md rounded-2xl bg-surface-container-low" key={x.icon}>

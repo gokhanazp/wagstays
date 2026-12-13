@@ -95,15 +95,15 @@
   },
   "services": {
     "title": "Services et tarifs",
-    "covered": "Tous les services sont couverts par WagShield",
+    "covered": "Rencontre préalable gratuite avant de réserver",
     "feature": {
-      "DOG_WALKING": "Parcours GPS en direct",
-      "BOARDING": "Vidéo en direct 3x par jour",
+      "DOG_WALKING": "Compte rendu par message",
+      "BOARDING": "Nouvelles quotidiennes par message",
       "DAY_CARE": "Jeux en groupe",
       "DROP_IN": "Litière et eau fraîche"
     },
     "fallback": {
-      "DOG_WALKING": "Suivi du parcours GPS en direct, rapport pipi-caca et eau fraîche inclus.",
+      "DOG_WALKING": "Promenade individuelle avec rapport pipi-caca et eau fraîche, suivie d'un compte rendu par message.",
       "BOARDING": "Votre animal séjourne dans un foyer aimant, avec promenades quotidiennes et attention jour et nuit.",
       "DAY_CARE": "Fini les journées seul à la maison. Jeux, exercice et sieste au programme.",
       "DROP_IN": "Eau et nourriture renouvelées, litière nettoyée, jeux et câlins à la maison."
@@ -111,7 +111,7 @@
     "perMinutes": "/ {count} min",
     "perNight": "/ nuit",
     "perDayCare": "/ jour (8 h – 19 h)",
-    "checkoutNote": "Le paiement ajoute la couverture vétérinaire WagShield, des frais de service fixes et {tax}.",
+    "checkoutNote": "Le paiement ajoute des frais de service et {tax}.",
     "taxHst": "la TVH",
     "taxSales": "la taxe de vente",
     "howPricing": "Comment fonctionnent les prix"
@@ -161,7 +161,8 @@
     },
     "radius": "Rayon de service: {km} km",
     "areaNote": "{hood} et les quartiers voisins",
-    "mapAlt": "Carte de {location}"
+    "mapAlt": "Carte de {location}",
+    "approxArea": "Zone approximative seulement: l'adresse exacte de {name} n'est jamais affichée."
   },
   "reviews": {
     "outOf": "/ 5,0",
@@ -202,7 +203,6 @@
   "booking": {
     "title": "Réserver avec {name}",
     "unavailable": "{name} n'accepte pas de nouvelles réservations pour le moment.",
-    "fastSecure": "Rapide et sécurisé",
     "serviceType": "Type de service",
     "pricePer": "{amount} / {unit}",
     "option": {
@@ -254,24 +254,23 @@
     "andMore": "et {count} de plus",
     "pickCheckout": "Choisissez maintenant une date de départ.",
     "pickLastDay": "Choisissez maintenant le dernier jour (le même jour pour une seule journée).",
-    "vetCover": "Couverture vétérinaire WagShield",
-    "serviceFee": "Frais de service WagStays",
+    "serviceFee": "Frais de service WagStays ({pct})",
     "taxRate": "{tax} ({rate} %)",
     "taxHst": "TVH",
     "taxSales": "Taxe de vente",
     "total": "Total",
     "perWeek": "Par semaine · {tax} incl.",
     "perVisit": "Par visite · {tax} incl.",
-    "includes": "{tax} et WagShield inclus",
+    "includes": "{tax} et frais de service inclus",
     "seriesStay": "{count} réservations hebdomadaires",
     "seriesVisits": "{count} visites hebdomadaires",
     "seriesStayTimes": "{count} réservations hebdomadaires × {amount}",
     "seriesVisitsTimes": "{count} visites hebdomadaires × {amount}",
     "howPricing": "Comment fonctionnent les prix",
-    "opening": "Ouverture du paiement...",
+    "opening": "Ouverture de la demande…",
     "send": "Envoyer la demande de réservation",
     "meetGreet": "Demander d'abord une rencontre préalable gratuite",
-    "notCharged": "Votre carte <b>ne sera pas débitée</b> avant que le gardien accepte votre demande.",
+    "notCharged": "<b>Aucun paiement</b> avant que le gardien accepte votre demande.",
     "guaranteeTitle": "Garantie de satisfaction 100 %",
     "guaranteeText": "Pas satisfait? Obtenez une nouvelle réservation gratuite ou un remboursement complet.",
     "question": "Vous avez une question précise?",
@@ -279,7 +278,7 @@
   },
   "mobileBar": {
     "reviews": "{count, plural, one {# avis} other {# avis}}",
-    "bookNow": "Réserver"
+    "bookNow": "Faire une demande"
   },
   "actions": {
     "shareTitle": "{name} sur WagStays",
@@ -290,5 +289,13 @@
     "linkCopied": "Lien copié!",
     "share": "Partager le profil",
     "message": "Message"
+  },
+  "tabs": {
+    "label": "Sections du profil",
+    "about": "À propos",
+    "gallery": "Galerie",
+    "services": "Services et tarifs",
+    "availability": "Disponibilités",
+    "reviews": "Avis ({count})"
   }
 }

@@ -33,11 +33,11 @@
     "button": "Voir la demande"
   },
   "confirmed": {
-    "subject": "{sitter} a accepté votre réservation 🎉",
+    "subject": "Réservation confirmée : {pets} avec {sitter} 🎉",
     "title": "Votre réservation est confirmée",
-    "preheader": "Tout est prêt pour que {sitter} prenne soin de {pets}.",
-    "body": "Bonne nouvelle! {sitter} a accepté la {noun} de {pets}.",
-    "bodySeries": "Bonne nouvelle! {sitter} a accepté {series} pour {pets}.",
+    "preheader": "Paiement reçu. Tout est prêt pour que {sitter} prenne soin de {pets}.",
+    "body": "Paiement reçu — la {noun} de {pets} avec {sitter} est confirmée.",
+    "bodySeries": "Paiement reçu — {series} avec {sitter} pour {pets} sont confirmées.",
     "tip": "Vous pouvez écrire à {sitter} en tout temps depuis votre réservation.",
     "button": "Voir la réservation"
   },
@@ -59,7 +59,9 @@
     "bodyByAdmin": "WagStays a annulé la {noun} de {pets}. Si vous avez des questions, notre équipe de soutien se fera un plaisir de vous aider.",
     "points": "{amount} en WagPoints ont été remis dans votre portefeuille.",
     "buttonView": "Voir la réservation",
-    "buttonFind": "Trouver un autre gardien"
+    "buttonFind": "Trouver un autre gardien",
+    "subjectByLapse": "La demande de {noun} de {pets} a expiré",
+    "bodyByLapse": "Le paiement de la {noun} de {pets} n'a pas été effectué à temps : la demande a été annulée et les dates sont de nouveau libres."
   },
   "completed": {
     "ownerSubject": "Comment s'est passée la {noun} de {pets} avec {sitter}?",
@@ -83,6 +85,31 @@
     "sitterTitle": "Vous êtes de service demain",
     "sitterPreheader": "La {noun} de {pets} commence demain.",
     "sitterBody": "Petit rappel: vous prenez soin de {pets} demain. La page de la réservation contient l'adresse de rencontre et les notes de soins.",
+    "button": "Voir la réservation"
+  },
+  "accepted": {
+    "subject": "{sitter} a accepté — payez d'ici le {time}",
+    "title": "Votre demande est acceptée 🎉",
+    "preheader": "Payez d'ici le {time} pour confirmer la {noun} de {pets}.",
+    "body": "Bonne nouvelle! {sitter} a accepté la {noun} de {pets}. Effectuez le paiement d'ici le {time} pour la confirmer.",
+    "bodySeries": "Bonne nouvelle! {sitter} a accepté {series} pour {pets}. Un seul paiement les confirme toutes — payez d'ici le {time}.",
+    "lapse": "Si le paiement n'est pas effectué à temps, la demande expire et les dates sont libérées.",
+    "button": "Payer maintenant"
+  },
+  "payReminder": {
+    "subject": "Rappel : payez d'ici le {time} pour garder la réservation de {pets}",
+    "title": "Votre réservation n'est pas encore confirmée",
+    "preheader": "{sitter} garde les dates pour vous jusqu'au {time}.",
+    "body": "{sitter} a accepté la {noun} de {pets} et garde les dates pour vous. Effectuez le paiement d'ici le {time} pour la confirmer.",
+    "bodySeries": "{sitter} a accepté {series} pour {pets} et garde les dates pour vous. Effectuez le paiement d'ici le {time} pour les confirmer."
+  },
+  "confirmedSitter": {
+    "subject": "{owner} a payé — réservation confirmée",
+    "title": "Réservation confirmée",
+    "preheader": "{owner} a payé la {noun} de {pets}.",
+    "body": "{owner} a effectué le paiement : la {noun} de {pets} est confirmée. L'adresse de rendez-vous et les contacts figurent maintenant sur la page de la réservation.",
+    "bodySeries": "{owner} a effectué le paiement pour {series} avec {pets} — tout est confirmé. L'adresse de rendez-vous et les contacts figurent maintenant sur la page de la réservation.",
+    "tip": "Des questions avant le jour J? Écrivez à {owner} depuis la réservation.",
     "button": "Voir la réservation"
   }
 }

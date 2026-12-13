@@ -50,7 +50,7 @@
     "descCity": "Compare {count, plural, one {# trusted {one}} other {# trusted {many}}} in {place}.",
     "descRating": "Rated {rating}/5 from {reviews} reviews.",
     "descFrom": "{label} from {price}.",
-    "descTrust": "Verified sitters and vet care coverage on every booking.",
+    "descTrust": "Every sitter reviewed by our team, with a free Meet & Greet before you book.",
     "notFound": "Page not found"
   },
   "faq": {
@@ -63,8 +63,8 @@
     "walkMinutesRange": "{min} to {max} minutes",
     "verifiedQ": "Are WagStays {many} in {where} verified?",
     "verifiedA": "Every sitter is reviewed by the WagStays team before their profile goes live. Of the {shown, plural, one {# {one}} other {# {many}}} serving {where}, {id, plural, one {# has} other {# have}} a verified government ID and {bg, plural, one {# has} other {# have}} a clear police vulnerable sector check — look for the badges on each profile.",
-    "coveredQ": "Is my pet covered if something goes wrong?",
-    "coveredA": "Yes. Every booking includes WagShield protection with up to {amount} in emergency vet care coverage.",
+    "updatesQ": "How do I stay in touch during a booking?",
+    "updatesA": "You can message your {one} on WagStays before and during the booking, and you get a notification whenever they write. If you need help, our support team answers by email.",
     "meetQ": "Can I meet a {one} before booking?",
     "meetA": "Yes. You can request a free Meet & Greet when you send a booking request, and you can message any sitter before you book."
   },
@@ -82,7 +82,7 @@
     "statServingNearby": "{count, plural, one {# {one}} other {# {many}}} nearby",
     "statRating": "{rating} average rating",
     "statFrom": "From {price} / {unit}",
-    "statVet": "{amount} vet care coverage",
+    "statMeetGreet": "Free Meet & Greet",
     "searchIn": "Search {many} in {place}",
     "topNear": "Top-rated {many} near {place}",
     "topIn": "Top-rated {many} in {place}",

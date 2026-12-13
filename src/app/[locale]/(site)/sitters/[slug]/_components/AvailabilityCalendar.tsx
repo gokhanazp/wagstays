@@ -5,12 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { intlLocale } from "@/i18n/routing";
 import { Calendar } from "@/components/forms/DatePicker";
 import {
+  DEFAULT_DAY_HOURS,
   addDays,
   formatMinuteRange,
   isDayBookable,
   isOpenDay,
   isTimeOff,
   todayIn,
+  weekdayOf,
   type AvailabilitySnapshot,
 } from "@/lib/availability-core";
 import { SERVICE_TYPES, type ServiceType } from "@/lib/constants";
@@ -37,15 +39,24 @@ const LEGEND: Exclude<DayState, "past">[] = ["available", "full", "away", "close
 const WEEKDAYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
 const isServiceType = (v: string): v is ServiceType => (SERVICE_TYPES as readonly string[]).includes(v);
 
-/** "Mon–Fri 7:00 AM – 9:00 PM · Sat 9:00 AM – 1:00 PM · Sun closed" from the weekly hours. */
+/**
+ * "Mon–Fri 7:00 AM – 9:00 PM · Sat 9:00 AM – 1:00 PM · Sun closed" from the weekly hours. A weekday
+ * without usual hours shows the default hours when the calendar opens some of those days.
+ */
 function weeklySummary(snap: AvailabilitySnapshot, short: (d: number) => string, locale: string) {
-  const byDay = Array.from({ length: 7 }, (_, d) =>
-    snap.hours
+  const openedByCalendar = new Set(
+    Object.entries(snap.overrides ?? {})
+      .filter(([, open]) => open)
+      .map(([iso]) => weekdayOf(iso)),
+  );
+  const byDay = Array.from({ length: 7 }, (_, d) => {
+    const own = snap.hours
       .filter((h) => h.weekday === d)
       .sort((a, b) => a.startMinute - b.startMinute)
       .map((h) => formatMinuteRange(h.startMinute, h.endMinute, locale))
-      .join(", "),
-  );
+      .join(", ");
+    return own || (openedByCalendar.has(d) ? formatMinuteRange(DEFAULT_DAY_HOURS.start, DEFAULT_DAY_HOURS.end, locale) : "");
+  });
   // Monday-first, grouping consecutive days with the same hours
   const order = [1, 2, 3, 4, 5, 6, 0];
   const groups: { from: number; to: number; text: string }[] = [];

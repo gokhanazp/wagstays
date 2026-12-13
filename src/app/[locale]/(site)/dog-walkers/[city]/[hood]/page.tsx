@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { getFees } from "@/lib/settings";
 import { buildLanding, getLandingCity, landingMetadata } from "@/lib/seo/landing";
 import { LandingView } from "../../../pet-sitters/_components/LandingView";
 
@@ -26,6 +25,5 @@ export default async function DogWalkerLandingPage({ params }: PageProps<"/[loca
   setRequestLocale((await params).locale as Locale);
   const l = await load(params);
   if (!l) notFound();
-  const { vetCoverageCents } = await getFees();
-  return <LandingView landing={l} vetCoverageCents={vetCoverageCents} />;
+  return <LandingView landing={l} />;
 }

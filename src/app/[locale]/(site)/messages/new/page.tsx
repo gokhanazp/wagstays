@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { localizedPath } from "@/i18n/server";
 import { getTranslations } from "next-intl/server";
+import { publicName } from "@/lib/public-profile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("chat.meta");
@@ -52,7 +53,7 @@ export default async function NewConversationPage({ searchParams }: Props) {
     const existing = await db.conversation.findUnique({ where: { ownerId_sitterId: { ownerId: user.id, sitterId: sitter.id } }, select: { id: true } });
     if (existing) redirect(await localizedPath(`/messages/${existing.id}`));
     if (sitter.status !== "ACTIVE") {
-      return <Problem cta={t("findAnother")} href="/sitters" text={t("pausedText", { name: sitter.displayName })} title={t("pausedTitle")} />;
+      return <Problem cta={t("findAnother")} href="/sitters" text={t("pausedText", { name: publicName(sitter.displayName) })} title={t("pausedTitle")} />;
     }
     const conv = await db.conversation.upsert({
       where: { ownerId_sitterId: { ownerId: user.id, sitterId: sitter.id } },

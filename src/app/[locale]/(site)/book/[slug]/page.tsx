@@ -4,7 +4,10 @@ import { getFees, getPlatformSettings } from "@/lib/settings";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { getOwnerPets, getSitterBySlug } from "@/lib/queries";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
+import { publicFirstName } from "@/lib/public-profile";
 import { loadSnapshot } from "@/lib/availability";
+import { lapseUnpaidBookings } from "@/lib/booking-lifecycle";
 import {
   DEFAULT_WEEKS,
   MAX_WEEKS,
@@ -38,6 +41,7 @@ import { getOwnerReadiness } from "@/lib/owner-readiness";
 import { durationLabel, petCountNote, serviceLine } from "./_lib";
 import { petLimit } from "@/lib/quote";
 import { localizedPath } from "@/i18n/server";
+import { SERVICE_TYPES } from "@/lib/constants";
 
 export async function generateMetadata() {
   const t = await getTranslations("booking.checkout");
@@ -64,15 +68,20 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
   const sitter = await getSitterBySlug(slug);
   const fees = await getFees();
   if (!sitter || sitter.status !== "ACTIVE" || sitter.services.length === 0) notFound();
-  const [pets, readiness] = await Promise.all([getOwnerPets(user.id), getOwnerReadiness(user.id, locale)]);
+  const [pets, readiness, enabledKinds] = await Promise.all([getOwnerPets(user.id), getOwnerReadiness(user.id, locale), getEnabledPetKinds()]);
 
-  const service = sitter.services.find((s) => s.id === one(sp.service)) ?? sitter.services.find((s) => s.type === "DOG_WALKING") ?? sitter.services[0];
+  // Default: the first offered service in platform order (Overnight Boarding first).
+  const service =
+    sitter.services.find((s) => s.id === one(sp.service)) ??
+    SERVICE_TYPES.map((t) => sitter.services.find((s) => s.type === t)).find((s) => !!s) ??
+    sitter.services[0];
+  // getSitterBySlug returns the public name ("Sarah M."). Only kinds open on the platform can be booked.
   const acceptance = {
     ...sitter,
-    firstName: sitter.displayName.includes("&") ? sitter.displayName : sitter.displayName.split(" ")[0],
-    kinds: sitter.species.map((s) => s.kind),
+    firstName: publicFirstName(sitter.displayName),
+    kinds: sitter.species.map((s) => s.kind).filter((k) => (enabledKinds as string[]).includes(k)),
   };
-  const blockedFor = (p: (typeof pets)[number]) => petBlockReason(acceptance, p, service.type, locale);
+  const blockedFor = (p: (typeof pets)[number]) => petBlockReason(acceptance, p, service.type, locale, enabledKinds);
   // Pets from the widget (?pets=id,id) plus a pet just added from here (?pet=id, also the legacy single param).
   const limit = petLimit(service);
   const wanted = [...(one(sp.pets) ?? "").split(","), one(sp.pet) ?? ""].map((x) => x.trim()).filter((id) => pets.some((p) => p.id === id));
@@ -85,6 +94,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
   const nowMs = new Date().getTime();
   const today = todayIn(tz, nowMs);
   const stay = isStayService(service.type);
+  await lapseUnpaidBookings({ sitterId: sitter.id }); // unpaid accepted requests stop holding the calendar
   const horizon = await loadSnapshot(sitter.id, today, addDays(today, 180));
   const snap = horizon!;
   const rawDate = one(sp.date);
@@ -170,7 +180,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
                   <div className="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md">
                     3
                   </div>
-                  <span className="font-label-md text-label-md hidden sm:inline">{t("header.stepPayment")}</span>
+                  <span className="font-label-md text-label-md hidden sm:inline">{t("header.stepRequest")}</span>
                 </div>
               </div>
             </div>
@@ -186,7 +196,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
           sitter={{
             slug: sitter.slug,
             displayName: sitter.displayName,
-            firstName: sitter.displayName.split(" ")[0],
+            firstName: publicFirstName(sitter.displayName),
             avatarUrl: sitter.avatarUrl,
             rating: sitter.rating,
             isSuperSitter: sitter.isSuperSitter,
@@ -243,10 +253,6 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
             conflictsByCount,
             occurrenceDates,
             occurrenceCount: rows.length,
-          }}
-          owner={{
-            fullName: `${user.firstName} ${user.lastName}`.toUpperCase(),
-            wagPointsCents: user.wagPointsCents,
           }}
           taxRateBps={sitter.city.taxRateBps}
           fees={fees}

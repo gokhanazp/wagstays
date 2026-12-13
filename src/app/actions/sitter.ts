@@ -19,7 +19,8 @@ import {
   SERVICE_UNITS,
   TAG_ICONS,
 } from "@/lib/sitter";
-import { PET_KINDS, normalizeKinds } from "@/lib/pets";
+import { PET_KINDS, normalizeKinds, type PetKind } from "@/lib/pets";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { parseServiceAddons } from "@/lib/service-addons";
 import { formatMoney } from "@/lib/format";
 
@@ -92,7 +93,7 @@ const bookingActionSchema = (t: T) =>
   ]);
 
 const INTENT_TO_STATUS: Record<string, BookingStatus> = {
-  accept: "CONFIRMED",
+  accept: "ACCEPTED", // request-first: the pet parent pays next (→ CONFIRMED)
   decline: "DECLINED",
   complete: "COMPLETED",
   cancel: "CANCELLED",
@@ -117,6 +118,10 @@ export async function respondToBooking(_: SitterActionState, formData: FormData)
   }
   if (d.intent === "complete" && booking.startAt.getTime() > Date.now()) {
     return { error: t("notStarted") };
+  }
+  // The pet parent needs time to pay before the booking starts.
+  if (d.intent === "accept" && booking.startAt.getTime() <= Date.now()) {
+    return { error: t("startedAlready") };
   }
 
   const res = await transitionBooking({
@@ -169,10 +174,8 @@ const profileSchema = (t: T) =>
       acceptsMedium: checkbox,
       acceptsLarge: checkbox,
       acceptsGiant: checkbox,
-      kinds: z
-        .array(z.enum(PET_KINDS, t("unknownPetType")))
-        .min(1, t("kindsMin"))
-        .transform((v) => normalizeKinds(v)),
+      // at-least-one is checked in updateProfile, after the hidden (closed) kinds are merged back in
+      kinds: z.array(z.enum(PET_KINDS, t("unknownPetType"))).transform((v) => normalizeKinds(v)),
     })
     .refine((d) => !d.kinds.includes("DOG") || d.acceptsSmall || d.acceptsMedium || d.acceptsLarge || d.acceptsGiant, {
       message: t("dogSize"),
@@ -184,7 +187,15 @@ export async function updateProfile(_: SitterActionState, formData: FormData): P
   const t = await tActions();
   const parsed = profileSchema(t).safeParse({ ...Object.fromEntries(formData), kinds: formData.getAll("kinds") });
   if (!parsed.success) return fail(parsed.error, t);
-  const { kinds, ...d } = parsed.data;
+  const { kinds: submitted, ...d } = parsed.data;
+  // Only open pet kinds can be chosen; the sitter's stored closed kinds aren't shown, so keep them as they are.
+  const [enabledKinds, stored] = await Promise.all([
+    getEnabledPetKinds(),
+    db.sitterSpecies.findMany({ where: { sitterId: profile.id }, select: { kind: true } }),
+  ]);
+  if (submitted.some((k) => !enabledKinds.includes(k))) return { error: t("checkPets"), fieldErrors: { kinds: [t("unknownPetType")] } };
+  const kinds = normalizeKinds([...submitted, ...stored.map((s) => s.kind as PetKind).filter((k) => !enabledKinds.includes(k))]);
+  if (!kinds.length) return { error: t("checkPets"), fieldErrors: { kinds: [t("kindsMin")] } };
   // Dog walking only makes sense for dogs — keep DOG while that service is on.
   if (!kinds.includes("DOG") && (await db.service.count({ where: { sitterId: profile.id, type: "DOG_WALKING", active: true } }))) {
     return {

@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { intlLocale } from "@/i18n/routing";
-import { SERVICE_SLUGS, VET_COVERAGE_CENTS, type ServiceType } from "@/lib/constants";
+import { SERVICE_SLUGS, type ServiceType } from "@/lib/constants";
 import { formatDistance, formatMoney, formatRating } from "@/lib/format";
 import { localeAlternates } from "@/lib/seo/site";
 import { defaultHoodOf, getActiveCities, getActiveCity, getFeaturedSitters, getHomeTestimonials, getPlatformStats } from "@/lib/queries";
 import { CarouselControls } from "./_home/CarouselControls";
 import { FeaturedHeart } from "./_home/FeaturedHeart";
 import { HomeSearch } from "./_home/HomeSearch";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getTranslations("home.meta"), getLocale()]);
@@ -33,15 +34,6 @@ const MIN_REVIEWS_FOR_RATING = 20;
 
 const SERVICE_CARDS = [
   {
-    type: "DOG_WALKING",
-    icon: "directions_walk",
-    iconBox: "bg-primary-fixed text-primary",
-    accent: "text-primary",
-    arrowHover: "group-hover:bg-primary group-hover:text-on-primary",
-    priceCents: 2800,
-    unit: "hour",
-  },
-  {
     type: "BOARDING",
     icon: "roofing",
     iconBox: "bg-secondary-fixed text-secondary",
@@ -49,6 +41,15 @@ const SERVICE_CARDS = [
     arrowHover: "group-hover:bg-secondary group-hover:text-on-secondary",
     priceCents: 6500,
     unit: "night",
+  },
+  {
+    type: "DOG_WALKING",
+    icon: "directions_walk",
+    iconBox: "bg-primary-fixed text-primary",
+    accent: "text-primary",
+    arrowHover: "group-hover:bg-primary group-hover:text-on-primary",
+    priceCents: 2800,
+    unit: "hour",
   },
   {
     type: "DROP_IN",
@@ -105,7 +106,7 @@ function Stars({ count = 5 }: { count?: number }) {
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function Home() {
-  const [city, cities, sitters, testimonials, stats, t, locale] = await Promise.all([
+  const [city, cities, sitters, testimonials, stats, t, locale, enabledKinds] = await Promise.all([
     getActiveCity(),
     getActiveCities(),
     getFeaturedSitters(),
@@ -113,6 +114,7 @@ export default async function Home() {
     getPlatformStats(),
     getTranslations("home"),
     getLocale(),
+    getEnabledPetKinds(),
   ]);
   const num = (n: number, digits?: { min?: number; max?: number }) =>
     new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: digits?.min, maximumFractionDigits: digits?.max }).format(n);
@@ -187,25 +189,25 @@ export default async function Home() {
                     <div className="flex items-center gap-space-sm">
                       <div className="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
                         <span className="material-symbols-outlined text-2xl" style={FILLED}>
-                          directions_walk
+                          roofing
                         </span>
                       </div>
                       <div>
-                        <div className="font-label-lg text-label-lg text-on-surface">{t("hero.sampleWalk")}</div>
+                        <div className="font-label-lg text-label-lg text-on-surface">{t("hero.sampleStay")}</div>
                         <div className="font-body-sm text-body-sm text-on-surface-variant">Maple & Olive · Woodbine Beach</div>
                       </div>
                     </div>
                     <div className="text-right shrink-0 whitespace-nowrap flex flex-col items-end gap-1">
-                      <span className="font-headline-sm text-headline-sm text-primary">30 min</span>
+                      <span className="font-headline-sm text-headline-sm text-primary">{t("hero.sampleNights", { count: 3 })}</span>
                       <span className="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">{t("hero.example")}</span>
                     </div>
                   </div>
                 </div>
                 <div className="absolute -top-4 right-0 sm:-right-4 bg-surface-container-lowest py-2.5 px-4 rounded-2xl shadow-md flex items-center gap-2 animate-bounce">
-                  <span className="text-xl">🩺</span>
+                  <span className="text-xl">🤝</span>
                   <div>
                     <p className="font-label-sm text-label-sm text-secondary leading-none">WagStays</p>
-                    <p className="font-label-lg text-label-lg text-on-surface leading-tight">{t("hero.vetCovered")}</p>
+                    <p className="font-label-lg text-label-lg text-on-surface leading-tight">{t("hero.meetGreetBadge")}</p>
                   </div>
                 </div>
               </div>
@@ -217,6 +219,7 @@ export default async function Home() {
                 defaultEnd=""
                 defaultHood={defaultHood}
                 defaultStart=""
+                enabledKinds={enabledKinds}
                 hoods={cities.flatMap((c) => c.neighbourhoods.map((n) => ({ slug: n.slug, name: n.name, city: c.slug, cityLabel: `${c.name}, ${c.provinceCode}` })))}
                 today={isoDay(now)}
               />
@@ -474,69 +477,6 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* WAGSHIELD TRUST BAR */}
-        <section className="w-full py-space-xl bg-surface-container" id="wagshield">
-          <div className="max-w-[1440px] mx-auto px-margin-mobile md:px-margin">
-            <div className="bg-surface-container-lowest rounded-3xl p-space-lg lg:p-space-xl shadow-md">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-                <div className="lg:col-span-5 flex flex-col gap-space-sm">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm uppercase tracking-wider w-fit">
-                    {t("wagshield.eyebrow")}
-                  </span>
-                  <h2 className="font-headline-lg text-headline-lg text-on-surface">{t("wagshield.title")}</h2>
-                  <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    {t("wagshield.text")}
-                  </p>
-                  <div className="pt-2">
-                    <Link className="inline-flex items-center gap-2 font-label-lg text-label-lg text-primary hover:text-primary-container transition-colors" href="/#how-it-works">
-                      <span>{t("wagshield.learnMore")}</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                    </Link>
-                  </div>
-                </div>
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                  <div className="p-space-md rounded-2xl bg-surface-container-low flex flex-col gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-                      <span className="material-symbols-outlined text-xl">health_and_safety</span>
-                    </div>
-                    <h4 className="font-title-md text-title-md text-on-surface">{t("wagshield.vetTitle")}</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      {t("wagshield.vetText", { amount: formatMoney(VET_COVERAGE_CENTS, { locale }) })}
-                    </p>
-                  </div>
-                  <div className="p-space-md rounded-2xl bg-surface-container-low flex flex-col gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center">
-                      <span className="material-symbols-outlined text-xl">ring_volume</span>
-                    </div>
-                    <h4 className="font-title-md text-title-md text-on-surface">{t("wagshield.lineTitle")}</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      {t("wagshield.lineText")}
-                    </p>
-                  </div>
-                  <div className="p-space-md rounded-2xl bg-surface-container-low flex flex-col gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-tertiary text-on-tertiary flex items-center justify-center">
-                      <span className="material-symbols-outlined text-xl">badge</span>
-                    </div>
-                    <h4 className="font-title-md text-title-md text-on-surface">{t("wagshield.vettingTitle")}</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      {t("wagshield.vettingText")}
-                    </p>
-                  </div>
-                  <div className="p-space-md rounded-2xl bg-surface-container-low flex flex-col gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                      <span className="material-symbols-outlined text-xl">lock</span>
-                    </div>
-                    <h4 className="font-title-md text-title-md text-on-surface">{t("wagshield.paymentsTitle")}</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      {t("wagshield.paymentsText")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* TESTIMONIALS */}
         <section className="w-full py-space-xl bg-background">
           <div className="max-w-[1440px] mx-auto px-margin-mobile md:px-margin">
@@ -613,10 +553,10 @@ export default async function Home() {
                     </Link>
                     <Link
                       className="px-space-lg py-4 rounded-full bg-on-primary/10 hover:bg-on-primary/20 text-on-primary font-label-lg text-label-lg transition-all flex items-center gap-2"
-                      href="/become-a-sitter"
+                      href="/become-a-sitter#how-approval-works"
                     >
-                      <span className="material-symbols-outlined text-xl">play_circle</span>
-                      <span>{t("cta.video")}</span>
+                      <span className="material-symbols-outlined text-xl">checklist</span>
+                      <span>{t("cta.howTo")}</span>
                     </Link>
                   </div>
                 </div>

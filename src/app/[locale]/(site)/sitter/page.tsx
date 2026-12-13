@@ -12,6 +12,7 @@ import { PetPhoto } from "./_components/PetPhoto";
 import { ReviewReply } from "./_components/ReviewReply";
 import { canEditReply } from "@/lib/review-rules";
 import { bookingWhen, ownerShortName, SERVICE_ICONS, serviceKey, startOfMonthInZone } from "./_lib";
+import { publicName } from "@/lib/public-profile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sitter.meta");
@@ -33,9 +34,10 @@ export default async function SitterOverviewPage() {
 
   const [pending, upcomingWeek, upcoming, earnings, reviews, photoCount, activeServices] = await Promise.all([
     db.booking.findMany({ where: { sitterId: profile.id, status: "PENDING" }, include: bookingCardInclude, orderBy: { startAt: "asc" } }),
-    db.booking.count({ where: { sitterId: profile.id, status: "CONFIRMED", startAt: { gte: now, lt: weekAhead } } }),
+    db.booking.count({ where: { sitterId: profile.id, status: { in: ["ACCEPTED", "CONFIRMED"] }, startAt: { gte: now, lt: weekAhead } } }),
     db.booking.findMany({
-      where: { sitterId: profile.id, status: "CONFIRMED", endAt: { gte: now } },
+      // accepted requests awaiting payment hold the slot too, so they show up here
+      where: { sitterId: profile.id, status: { in: ["ACCEPTED", "CONFIRMED"] }, endAt: { gte: now } },
       include: bookingCardInclude,
       orderBy: { startAt: "asc" },
       take: 5,
@@ -207,7 +209,7 @@ export default async function SitterOverviewPage() {
                 reviews.map((r) => (
                   <div className="flex flex-col gap-1 pb-space-md border-b border-[#EFE7DE] last:border-0 last:pb-0" key={r.id}>
                     <div className="flex items-center justify-between gap-space-sm">
-                      <span className="font-label-lg text-label-lg text-on-surface truncate">{r.authorName}</span>
+                      <span className="font-label-lg text-label-lg text-on-surface truncate">{publicName(r.authorName)}</span>
                       <span className="flex items-center gap-0.5 text-secondary font-label-md text-label-md shrink-0">
                         <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
                           star

@@ -50,7 +50,7 @@
     "descCity": "Comparez {count, plural, one {# {one} de confiance} other {# {many} de confiance}} à {place}.",
     "descRating": "Note de {rating}/5 selon {reviews} avis.",
     "descFrom": "{label} à partir de {price}.",
-    "descTrust": "Gardiens vérifiés et couverture vétérinaire pour chaque réservation.",
+    "descTrust": "Chaque gardien est examiné par notre équipe, avec une rencontre préalable gratuite avant de réserver.",
     "notFound": "Page introuvable"
   },
   "faq": {
@@ -63,8 +63,8 @@
     "walkMinutesRange": "{min} à {max} minutes",
     "verifiedQ": "Les {many} WagStays à {where} sont-ils vérifiés?",
     "verifiedA": "Chaque gardien est examiné par l'équipe WagStays avant la mise en ligne de son profil. Parmi {shown, plural, =1 {le seul {one} qui dessert} other {les # {many} qui desservent}} {where}, {id, plural, one {# a} other {# ont}} une pièce d'identité gouvernementale vérifiée et {bg, plural, one {# a} other {# ont}} une vérification des antécédents en vue d'un travail auprès de personnes vulnérables sans résultat défavorable — repérez les badges sur chaque profil.",
-    "coveredQ": "Mon animal est-il couvert en cas de problème?",
-    "coveredA": "Oui. Chaque réservation comprend la protection WagShield, avec jusqu'à {amount} de couverture pour les soins vétérinaires d'urgence.",
+    "updatesQ": "Comment rester en contact pendant une réservation?",
+    "updatesA": "Vous pouvez écrire à votre {one} sur WagStays avant et pendant la réservation, et vous recevez une notification chaque fois qu'il vous écrit. Si vous avez besoin d'aide, notre équipe de soutien répond par courriel.",
     "meetQ": "Puis-je rencontrer un {one} avant de réserver?",
     "meetA": "Oui. Vous pouvez demander une rencontre préalable gratuite en envoyant votre demande de réservation, et écrire à n'importe quel gardien avant de réserver."
   },
@@ -82,7 +82,7 @@
     "statServingNearby": "{count, plural, one {# {one} à proximité} other {# {many} à proximité}}",
     "statRating": "Note moyenne de {rating}",
     "statFrom": "À partir de {price} / {unit}",
-    "statVet": "Couverture vétérinaire de {amount}",
+    "statMeetGreet": "Rencontre préalable gratuite",
     "searchIn": "Rechercher des {many} à {place}",
     "topNear": "Les {many} les mieux notés près de {place}",
     "topIn": "Les {many} les mieux notés à {place}",

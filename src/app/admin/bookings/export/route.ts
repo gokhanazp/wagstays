@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
   const header = [
     "Ref", "Booking ID", "Status", "Owner", "Owner email", "Pets", "Pet count", "Sitter", "Service", "Start (local)", "End (local)", "Time zone",
-    "Meet & Greet", "Recurring weekly", "Subtotal (CAD)", "WagShield (CAD)", "Service fee (CAD)", "Discount (CAD)", "Tax (CAD)", "Total (CAD)", "Created",
+    "Meet & Greet", "Recurring weekly", "Subtotal (CAD)", "Protection fee, legacy (CAD)", "Service fee (CAD)", "Service fee (% of subtotal)", "Discount (CAD)", "Tax (CAD)", "Total (CAD)", "Created", "Accepted", "Paid",
   ];
   const lines = [header.map(cell).join(",")];
   for (const b of rows) {
@@ -58,10 +58,13 @@ export async function GET(request: NextRequest) {
         dollars(b.subtotalCents),
         dollars(b.protectionFeeCents),
         dollars(b.serviceFeeCents),
+        b.subtotalCents ? ((b.serviceFeeCents / b.subtotalCents) * 100).toFixed(1) : "",
         dollars(b.discountCents),
         dollars(b.taxCents),
         dollars(b.totalCents),
         enCA(b.createdAt, tz),
+        b.acceptedAt ? enCA(b.acceptedAt, tz) : "",
+        b.paidAt ? enCA(b.paidAt, tz) : "",
       ]
         .map(cell)
         .join(","),

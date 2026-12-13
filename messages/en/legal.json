@@ -39,8 +39,8 @@
     },
     "bookings": {
       "title": "Bookings, payments and fees",
-      "p1": "Prices are set by Sitters and are shown in Canadian dollars <b>before tax</b>. Applicable sales tax (for example 13% HST in Ontario) appears as a separate line at checkout. Each booking also includes a WagStays service fee (currently {serviceFee}) and WagShield Protection (currently {wagShieldFee}).",
-      "p2": "Payments are processed by our payment partner using Secure Hold Payments: your card is authorised when you book, charged once the Sitter accepts, and funds are released to the Sitter after the service is completed.",
+      "p1": "Prices are set by Sitters and are shown in Canadian dollars <b>before tax</b>. Applicable sales tax (for example 13% HST in Ontario) appears as a separate line at checkout. Each booking also includes a WagStays service fee, currently {serviceFee} of the Sitter's price, paid by the Owner.",
+      "p2": "Bookings start as a request: you don't pay when you send it. Once the Sitter accepts, you pay within the time shown to confirm the booking. Payments are processed by our payment partner, and funds are released to the Sitter after the service is completed.",
       "p3": "WagPoints are promotional credits with no cash value. They can't be transferred or redeemed for cash and may expire."
     },
     "cancellations": {
@@ -62,10 +62,6 @@
       "title": "Messages and reviews",
       "p1": "Use WagStays messaging to discuss bookings. To protect the community, we may review messages that are reported to us or flagged by automated safety tools. Reviews must reflect a genuine experience. We may remove content that breaks these Terms.",
       "p2": "Profile content. To correct clear factual errors, remove content that breaks these Terms, protect people and pets, or comply with the law, we may edit or hide content on a Sitter's profile (for example text, photos, tags or skills). We'll tell the Sitter by email what changed and why. We never change a Sitter's prices, services or availability unless the Sitter asks us to."
-    },
-    "wagshield": {
-      "title": "WagShield Protection",
-      "p1": "WagShield Protection may reimburse eligible veterinary costs up to {coverage} per booking, subject to the WagShield terms, exclusions and claim process published separately. WagShield is not an insurance policy and does not replace your own pet or liability insurance."
     },
     "liability": {
       "title": "Disclaimers and limitation of liability",
@@ -105,7 +101,6 @@
       "given4": "For Sitters: government-issued photo ID, Police Vulnerable Sector Check results, certifications, home photos and payout details.",
       "auto": "Information collected automatically",
       "auto1": "Device and usage information, such as browser type, pages viewed and approximate location.",
-      "auto2": "GPS walk routes when a Sitter shares live updates during a booking.",
       "auto3": "Cookies needed to keep you signed in and remember your preferences.",
       "cards": "Card numbers are handled by our payment processor; WagStays only stores the card brand and last four digits."
     },

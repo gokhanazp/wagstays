@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Comment fonctionnent les prix",
-    "description": "Ce que vous payez sur WagStays: le tarif du gardien, les animaux supplémentaires, les tarifs des jours fériés et les suppléments pour chiots, plus des frais fixes, la couverture vétérinaire WagShield et la TVH. Exemples détaillés et FAQ."
+    "description": "Ce que vous payez sur WagStays : le tarif du gardien, les animaux supplémentaires, les tarifs des jours fériés et les suppléments pour chiots, plus des frais de service en pourcentage et la TVH. Exemples détaillés et FAQ."
   },
   "breadcrumbs": {
     "home": "Accueil",
@@ -9,8 +9,7 @@
   },
   "receipt": {
     "example": "Exemple",
-    "wagShield": "Couverture vétérinaire WagShield",
-    "serviceFee": "Frais de service",
+    "serviceFee": "Frais de service ({pct})",
     "hst": "TVH ({rate} %)",
     "total": "Total"
   },
@@ -35,7 +34,7 @@
   "hero": {
     "eyebrow": "Des prix clairs, sans surprise",
     "title": "Comment fonctionnent les prix",
-    "intro": "Vous payez le tarif du gardien, plus des frais de service fixes, la couverture vétérinaire WagShield et la TVH. Les animaux supplémentaires, les jours fériés et les chiots peuvent ajouter un peu — toujours affiché avant de réserver.",
+    "intro": "Vous payez le tarif du gardien, plus des frais de service de {pct} et la TVH. Les animaux supplémentaires, les jours fériés et les chiots peuvent ajouter un peu — toujours affiché avant de réserver.",
     "navLabel": "Sur cette page"
   },
   "nav": {
@@ -53,18 +52,16 @@
     "title": "Ce que vous payez",
     "sitterPrice": "Prix du gardien",
     "sitterPriceText": "Fixé par le gardien, par promenade, nuit, jour ou visite. Il comprend un animal.",
-    "wagShield": "Couverture vétérinaire WagShield · {amount}",
-    "wagShieldText": "Fixe, par réservation. Soins vétérinaires d'urgence jusqu'à {amount}.",
-    "serviceFee": "Frais de service · {amount}",
-    "serviceFeeText": "Fixes, par réservation — jamais un pourcentage. Paiements sécurisés, vérification et soutien.",
+    "serviceFee": "Frais de service · {pct}",
+    "serviceFeeText": "{pct} du prix du gardien. Paiements sécurisés, vérification et soutien.",
     "hst": "TVH · {rate} %",
     "hstText": "Taxe de vente harmonisée de l'Ontario sur le prix du gardien et les frais (après les WagPoints utilisés).",
-    "summary": "Une promenade à {price} revient à <b>{total}</b> tout compris. Votre carte n'est débitée qu'une fois votre demande acceptée par le gardien."
+    "summary": "Une promenade à {price} revient à <b>{total}</b>, tout compris. Vous ne payez rien avant que le gardien accepte votre demande."
   },
   "extraPets": {
     "title": "Animaux supplémentaires",
     "text": "Le prix du gardien couvre votre premier animal. Les gardiens qui acceptent plus d'un animal fixent un prix pour <b>chaque animal supplémentaire</b> (par promenade, nuit, jour ou visite) ainsi que le nombre maximal d'animaux par réservation. Vous le verrez sur chaque profil sous la forme <em>« Chaque chien supplémentaire +{extra} par promenade (jusqu'à 2 chiens) »</em> — ou <em>« Un animal par réservation »</em> lorsqu'un gardien n'en accepte qu'un seul.",
-    "together": "Réserver deux animaux ensemble coûte généralement moins cher que deux réservations séparées — les frais ne sont facturés qu'une fois. Deux promenades séparées coûteraient <b>{total}</b>. Une recherche avec <link>2 animaux</link> n'affiche que les gardiens qui en acceptent autant."
+    "together": "Réserver deux animaux ensemble coûte généralement moins cher que deux réservations séparées. Deux promenades séparées coûteraient <b>{total}</b>. Une recherche avec <link>2 animaux</link> n'affiche que les gardiens qui en acceptent autant."
   },
   "holidays": {
     "title": "Tarifs des jours fériés",
@@ -78,7 +75,7 @@
   },
   "weekly": {
     "title": "Réservations hebdomadaires récurrentes",
-    "text": "Vous réservez la même promenade ou visite chaque semaine? Chaque semaine est une réservation distincte avec son propre prix: les frais de service, la couverture WagShield et la TVH s'appliquent à chacune, et une semaine qui tombe un jour férié utilise le tarif de ce jour. Votre rabais WagPoints s'applique à la première réservation. Le paiement affiche la première réservation et le total pour toutes les semaines."
+    "text": "Vous réservez la même promenade ou visite chaque semaine? Chaque semaine est une réservation distincte avec son propre prix : les frais de service et la TVH s'appliquent à chacune, et une semaine qui tombe un jour férié utilise le tarif de ce jour. Une fois la demande acceptée, vous payez toutes les semaines en une seule fois, et votre rabais WagPoints s'applique à la première réservation."
   },
   "capacity": {
     "title": "Combien d'animaux un gardien peut-il accepter?",
@@ -87,7 +84,7 @@
   },
   "cancellations": {
     "title": "Annulations et remboursements",
-    "charged": "Votre carte ne sera débitée qu'une fois votre demande acceptée par le gardien.",
+    "charged": "Vous ne payez rien avant que le gardien accepte votre demande — vous avez ensuite 24 heures pour payer.",
     "refund": "Annulez d'un seul toucher pour un remboursement à 100 %, sans frais, jusqu'à 24 heures avant l'heure de début.",
     "declined": "Si le gardien refuse, vous ne payez rien. Les WagPoints utilisés pour une réservation annulée ou refusée sont remis automatiquement dans votre solde.",
     "guarantee": "Pas satisfait? Obtenez une nouvelle réservation gratuite ou un remboursement complet grâce à notre garantie de satisfaction à 100 %."
@@ -98,10 +95,10 @@
   },
   "faq": {
     "title": "Questions des propriétaires",
-    "chargedQ": "Quand suis-je débité?",
-    "chargedA": "Seulement quand le gardien accepte votre demande. L'envoi d'une demande de réservation est gratuit, tout comme une rencontre préalable avant de réserver.",
-    "percentQ": "Les frais de service sont-ils un pourcentage de ma réservation?",
-    "percentA": "Non. Ce sont des frais fixes de {fee} par réservation, quel que soit le tarif du gardien. La couverture vétérinaire WagShield est aussi un montant fixe de {cover} par réservation.",
+    "chargedQ": "Quand dois-je payer?",
+    "chargedA": "Seulement après que le gardien a accepté votre demande. Vous avez alors 24 heures pour payer, et votre réservation est confirmée dès le paiement. L'envoi d'une demande est gratuit, tout comme la rencontre préalable.",
+    "percentQ": "Comment les frais de service sont-ils calculés?",
+    "percentA": "Ils correspondent à {pct} du prix du gardien (animaux supplémentaires, tarifs des jours fériés et suppléments pour chiots compris) et s'ajoutent à votre total. Le gardien reçoit son plein prix.",
     "secondPetQ": "Pourquoi ne puis-je pas ajouter mon deuxième animal à une réservation?",
     "secondPetA": "Chaque gardien décide combien d'animaux il accepte à la fois pour chaque service. Si un service indique « Un animal par réservation », ce gardien n'accepte qu'un seul animal pour ce service. Utilisez « Nombre d'animaux » dans la recherche pour voir les gardiens qui en acceptent plus d'un.",
     "holidaysQ": "Quels jours comptent comme jours fériés?",
@@ -113,7 +110,7 @@
     "cancelQ": "Et si j'annule?",
     "cancelA": "Annulez d'un seul toucher pour un remboursement à 100 %, sans frais, jusqu'à 24 heures avant l'heure de début. Les WagPoints utilisés sont remis automatiquement dans votre solde.",
     "earnsQ": "Le gardien reçoit-il la totalité du prix du gardien?",
-    "earnsA": "Le prix du gardien (y compris les animaux supplémentaires, les tarifs des jours fériés et les suppléments pour chiots) est ce que gagne le gardien. La couverture WagShield, les frais de service et la TVH s'ajoutent pour vous."
+    "earnsA": "Le prix du gardien (y compris les animaux supplémentaires, les tarifs des jours fériés et les suppléments pour chiots) est ce que gagne le gardien. Les frais de service et la TVH s'ajoutent pour vous."
   },
   "cta": {
     "title": "Prêt à trouver un gardien?",

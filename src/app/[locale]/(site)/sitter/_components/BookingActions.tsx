@@ -35,7 +35,8 @@ export function BookingActions({
   }, undefined);
   const err = (k: string) => state?.fieldErrors?.[k]?.[0];
 
-  const canAccept = allowed.includes("CONFIRMED");
+  // Request-first: accepting moves the request to ACCEPTED (awaiting the pet parent's payment).
+  const canAccept = allowed.includes("ACCEPTED");
   const canDecline = allowed.includes("DECLINED");
   const canComplete = allowed.includes("COMPLETED");
   const canCancel = allowed.includes("CANCELLED");
@@ -96,6 +97,10 @@ export function BookingActions({
               <span className="font-label-lg text-label-lg text-on-surface">{t("noteTo", { name: ownerFirstName })}</span>
               <textarea className={`${TEXTAREA} min-h-[88px]`} maxLength={500} name="note" placeholder={t("notePlaceholder")} />
               {err("note") && <span className="font-body-sm text-body-sm text-error">{err("note")}</span>}
+              <span className="flex items-start gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <span className="material-symbols-outlined text-base text-primary">info</span>
+                {t("acceptInfo", { name: ownerFirstName })}
+              </span>
             </label>
           )}
           {(open === "decline" || open === "cancel") && (

@@ -32,7 +32,7 @@
     "sitter": {
       "preheader": "Plus qu'une étape pour devenir gardien chez WagStays.",
       "intro": "Votre courriel est confirmé. Plus qu'une étape pour devenir gardien chez WagStays: terminez votre candidature.",
-      "next": "Une fois envoyée, vous réserverez une courte rencontre préalable vidéo avec notre équipe, et nous examinerons vos documents.",
+      "next": "Une fois envoyée, vous réserverez un court appel de rencontre préalable avec notre équipe, et nous examinerons vos documents.",
       "button": "Terminer ma candidature",
       "inReview": "Votre candidature {code} est en cours d'examen. Vous pouvez en suivre l'état en tout temps.",
       "statusButton": "Suivre ma candidature"
@@ -46,7 +46,7 @@
       "preheader": "Votre code de suivi est {code}.",
       "title": "Nous avons bien reçu votre candidature",
       "intro": "Merci d'avoir posé votre candidature comme gardien chez WagStays! Notre équipe l'examine en ce moment.",
-      "next": "Prochaine étape: réservez votre rencontre préalable vidéo de 15 minutes avec notre équipe à partir de votre page de suivi.",
+      "next": "Prochaine étape : réservez votre appel de rencontre préalable de 15 minutes avec notre équipe à partir de votre page de suivi.",
       "note": "Gardez votre code de suivi à portée de main: vous en aurez besoin pour suivre votre candidature."
     },
     "meetGreet": {
@@ -55,8 +55,8 @@
       "preheader": "À bientôt, le {when}.",
       "title": "Votre rencontre préalable est réservée",
       "titleChanged": "Votre rencontre préalable a une nouvelle heure",
-      "intro": "Il s'agit d'un appel vidéo de 15 minutes avec notre équipe pour faire connaissance et répondre à vos questions.",
-      "link": "Nous vous enverrons le lien de l'appel vidéo avant votre rendez-vous.",
+      "intro": "Il s'agit d'un appel téléphonique de 15 minutes avec notre équipe pour faire connaissance et répondre à vos questions.",
+      "link": "Nous vous appellerons au numéro indiqué dans votre candidature à l'heure choisie.",
       "date": "Date",
       "time": "Heure",
       "timeValue": "{time} (heure de Toronto)",

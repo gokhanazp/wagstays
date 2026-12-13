@@ -7,8 +7,6 @@ import { useId, useMemo, useRef, useState } from "react";
 import { RangePanel } from "@/components/forms/DatePicker";
 import { Popover } from "@/components/forms/Popover";
 import { Select } from "@/components/forms/Select";
-import { VET_COVERAGE_CENTS } from "@/lib/constants";
-import { formatMoney } from "@/lib/format";
 import { PET_KINDS, PET_KIND_META, type PetKind } from "@/lib/pets";
 
 type Hood = { slug: string; name: string; city: string; cityLabel: string };
@@ -33,7 +31,10 @@ export function HomeSearch({
   defaultStart,
   defaultEnd,
   today,
+  enabledKinds,
 }: {
+  /** pet kinds open on the platform; with a single kind (dogs at launch) the control just counts them ("2 Dogs") */
+  enabledKinds: readonly PetKind[];
   /** neighbourhoods of every active city; `cityLabel` e.g. "Toronto, ON" */
   hoods: Hood[];
   defaultCity: string;
@@ -59,6 +60,8 @@ export function HomeSearch({
   const [pets, setPets] = useState(1);
   // "" = any pet; otherwise the kind every sitter in the results must accept (search `pets=`)
   const [kind, setKind] = useState<PetKind | "">("");
+  const onlyKind = enabledKinds.length === 1 ? enabledKinds[0] : null;
+  const shownKind = kind || onlyKind;
   const pickKind = (k: PetKind | "") => {
     setKind(k);
     if (k && k !== "DOG" && service === "dog-walking") setService("drop-in"); // walks are for dogs
@@ -278,30 +281,31 @@ export function HomeSearch({
         <div className="lg:col-span-3 bg-surface-container-low rounded-2xl p-space-sm flex items-center justify-between">
           <div className="relative flex items-center gap-3 min-w-0 flex-1 cursor-pointer group">
             <div className="w-10 h-10 rounded-xl bg-surface-container-lowest flex items-center justify-center text-tertiary shrink-0 shadow-sm">
-              <span className="material-symbols-outlined text-xl">{kind ? PET_KIND_META[kind].icon : "pets"}</span>
+              <span className="material-symbols-outlined text-xl">{shownKind ? PET_KIND_META[shownKind].icon : "pets"}</span>
             </div>
             <div className="flex flex-col truncate">
               <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-0.5">
                 {t("pets")}
-                <span className="material-symbols-outlined text-sm">expand_more</span>
+                {!onlyKind && <span className="material-symbols-outlined text-sm">expand_more</span>}
               </span>
               <span aria-live="polite" className="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">
-                {kind ? t("kindCount", { kind, count: pets }) : t("anyKindCount", { count: pets })}
+                {shownKind ? t("kindCount", { kind: shownKind, count: pets }) : t("anyKindCount", { count: pets })}
               </span>
             </div>
+            {!onlyKind && (
             <Select
               aria-label={t("petType")}
               onChange={(v) => pickKind(v as PetKind | "")}
               options={[
                 { value: "", label: t("anyPet"), icon: "pets" },
-                { value: "DOG", label: tc("petKind.DOG"), icon: PET_KIND_META.DOG.icon },
-                { value: "CAT", label: tc("petKind.CAT"), icon: PET_KIND_META.CAT.icon },
-                ...PET_KINDS.filter((k) => k !== "DOG" && k !== "CAT").map((k) => ({ value: k, label: tc(`petKind.${k}`), icon: PET_KIND_META[k].icon, group: t("otherGroup") })),
+                ...(["DOG", "CAT"] as const).filter((k) => enabledKinds.includes(k)).map((k) => ({ value: k, label: tc(`petKind.${k}`), icon: PET_KIND_META[k].icon })),
+                ...PET_KINDS.filter((k) => k !== "DOG" && k !== "CAT" && enabledKinds.includes(k)).map((k) => ({ value: k, label: tc(`petKind.${k}`), icon: PET_KIND_META[k].icon, group: t("otherGroup") })),
               ]}
               panelMinWidth={220}
               value={kind}
               variant="overlay"
             />
+            )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0 bg-surface-container-lowest rounded-full p-1 shadow-sm">
             <button
@@ -346,13 +350,13 @@ export function HomeSearch({
         </div>
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-            local_hospital
+            handshake
           </span>
-          <span className="font-label-md text-label-md text-on-surface">{t("trustVet", { amount: formatMoney(VET_COVERAGE_CENTS, { locale }) })}</span>
+          <span className="font-label-md text-label-md text-on-surface">{t("trustMeetGreet")}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-            photo_library
+            chat
           </span>
           <span className="font-label-md text-label-md text-on-surface">{t("trustUpdates")}</span>
         </div>

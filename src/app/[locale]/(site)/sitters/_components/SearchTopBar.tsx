@@ -8,7 +8,7 @@ import { Select } from "@/components/forms/Select";
 import { PET_SIZES, PET_SIZE_LABELS, SERVICE_TYPES, type PetSize, type ServiceType } from "@/lib/constants";
 import type { SearchFilters } from "@/lib/queries";
 import { PET_KINDS, PET_KIND_META, type PetKind } from "@/lib/pets";
-import { SERVICE_ICONS, formatDateRange, petTypeLabel, type SearchExtras } from "./search-url";
+import { SERVICE_ICONS, formatDateRange, petLabel, petTypeLabel, type SearchExtras } from "./search-url";
 import { useSearchNav } from "./useSearchNav";
 
 type Hood = { slug: string; name: string };
@@ -25,7 +25,10 @@ export function SearchTopBar({
   citySlug,
   cities,
   centreHood,
+  enabledKinds,
 }: {
+  /** pet kinds open on the platform; dogs only → the tile becomes a dog-size picker */
+  enabledKinds: readonly PetKind[];
   filters: SearchFilters;
   extras: SearchExtras;
   citySlug: string;
@@ -45,14 +48,16 @@ export function SearchTopBar({
   const hoods = current?.hoods ?? [];
   const [sizes, setSizes] = useState<PetSize[]>(filters.sizes);
   const [pets, setPets] = useState<PetKind[]>(filters.pets);
+  const dogsOnly = enabledKinds.length === 1 && enabledKinds[0] === "DOG";
   // Single-choice value for the "Pet type" tile: "", a kind ("CAT") or a dog size ("DOG:SMALL").
-  const petValue =
-    pets.length > 1 || sizes.length > 1 || (sizes.length === 1 && pets.length === 1 && pets[0] !== "DOG")
+  const petValue = dogsOnly
+    ? sizes.length > 1 ? "MIXED" : sizes.length === 1 ? `DOG:${sizes[0]}` : ""
+    : pets.length > 1 || sizes.length > 1 || (sizes.length === 1 && pets.length === 1 && pets[0] !== "DOG")
       ? "MIXED"
       : pets.length === 0
         ? sizes.length === 1 ? `DOG:${sizes[0]}` : ""
         : pets[0] === "DOG" && sizes.length === 1 ? `DOG:${sizes[0]}` : pets[0];
-  const petIcon = pets.length === 1 ? PET_KIND_META[pets[0]].icon : "pets";
+  const petIcon = dogsOnly ? PET_KIND_META.DOG.icon : pets.length === 1 ? PET_KIND_META[pets[0]].icon : "pets";
   const [from, setFrom] = useState(extras.from ?? "");
   const [to, setTo] = useState(extras.to ?? "");
   const [datesOpen, setDatesOpen] = useState(false);
@@ -175,31 +180,43 @@ export function SearchTopBar({
               <span className="material-symbols-outlined text-xl">{petIcon}</span>
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="font-label-sm text-label-sm text-outline uppercase tracking-wider">{t("topBar.petType")}</span>
+              <span className="font-label-sm text-label-sm text-outline uppercase tracking-wider">{dogsOnly ? t("filters.dogSize") : t("topBar.petType")}</span>
               <span className={value}>
                 {(filters.petCount ?? 1) > 1 && <span data-testid="topbar-pet-count">{t("topBar.petsPrefix", { count: filters.petCount ?? 1 })}</span>}
-                {petTypeLabel(pets, sizes, t, tc)}
+                {dogsOnly ? petLabel(sizes, t) : petTypeLabel(pets, sizes, t, tc)}
               </span>
             </div>
             <Select
-              aria-label={t("topBar.petTypeAria")}
+              aria-label={dogsOnly ? t("filters.dogSize") : t("topBar.petTypeAria")}
               onChange={(v) => {
                 if (v === "MIXED") return;
                 const [kind, size] = v.split(":");
-                setPets(kind ? [kind as PetKind] : []);
+                setPets(kind && !dogsOnly ? [kind as PetKind] : []);
                 setSizes(size ? [size as PetSize] : []);
               }}
-              options={[
-                ...(petValue === "MIXED" ? [{ value: "MIXED", label: petTypeLabel(pets, sizes, t, tc), icon: "pets" }] : []),
-                { value: "", label: t("pets.anyPet"), icon: "pets" },
-                { value: "DOG", label: t("topBar.dogAnySize"), icon: PET_KIND_META.DOG.icon, group: t("topBar.dogsGroup") },
+              options={dogsOnly ? [
+                ...(petValue === "MIXED" ? [{ value: "MIXED", label: petLabel(sizes, t), icon: PET_KIND_META.DOG.icon }] : []),
+                { value: "", label: t("pets.anyDogSize"), icon: PET_KIND_META.DOG.icon },
                 ...PET_SIZES.map((s) => ({
                   value: `DOG:${s}`,
                   label: `${cap(t(`pets.sizedDog.${s}`))} (${PET_SIZE_LABELS[s].range})`,
                   icon: PET_KIND_META.DOG.icon,
-                  group: t("topBar.dogsGroup"),
                 })),
-                ...PET_KINDS.filter((k) => k !== "DOG").map((k) => ({
+              ] : [
+                ...(petValue === "MIXED" ? [{ value: "MIXED", label: petTypeLabel(pets, sizes, t, tc), icon: "pets" }] : []),
+                { value: "", label: t("pets.anyPet"), icon: "pets" },
+                ...(enabledKinds.includes("DOG")
+                  ? [
+                      { value: "DOG", label: t("topBar.dogAnySize"), icon: PET_KIND_META.DOG.icon, group: t("topBar.dogsGroup") },
+                      ...PET_SIZES.map((s) => ({
+                        value: `DOG:${s}`,
+                        label: `${cap(t(`pets.sizedDog.${s}`))} (${PET_SIZE_LABELS[s].range})`,
+                        icon: PET_KIND_META.DOG.icon,
+                        group: t("topBar.dogsGroup"),
+                      })),
+                    ]
+                  : []),
+                ...PET_KINDS.filter((k) => k !== "DOG" && enabledKinds.includes(k)).map((k) => ({
                   value: k,
                   label: tc(`enums.petKind.${k}`),
                   icon: PET_KIND_META[k].icon,

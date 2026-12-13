@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 /**
- * Mobile-only sticky bar at the bottom of the sitter profile: price, rating and a "Book now" button that
+ * Below 1280px: sticky bar at the bottom of the sitter profile: price, rating and a "Request to book" button that
  * scrolls to the booking widget (#book). Hides itself while the widget is on screen.
  */
 export function MobileBookBar({ priceLabel, unitLabel, rating, reviewCount }: { priceLabel: string; unitLabel: string; rating: string; reviewCount: number }) {
@@ -22,7 +22,7 @@ export function MobileBookBar({ priceLabel, unitLabel, rating, reviewCount }: { 
   return (
     <div
       aria-hidden={widgetVisible}
-      className={`lg:hidden fixed inset-x-0 bottom-0 z-40 px-margin-mobile pb-[max(12px,env(safe-area-inset-bottom))] pt-3 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-[#EFE7DE] shadow-[0_-8px_24px_-6px_rgba(83,72,62,0.12)] transition-transform duration-300 ${
+      className={`xl:hidden fixed inset-x-0 bottom-0 z-40 px-margin-mobile pb-[max(12px,env(safe-area-inset-bottom))] pt-3 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-[#EFE7DE] shadow-[0_-8px_24px_-6px_rgba(83,72,62,0.12)] transition-transform duration-300 ${
         widgetVisible ? "translate-y-full" : "translate-y-0"
       }`}
     >

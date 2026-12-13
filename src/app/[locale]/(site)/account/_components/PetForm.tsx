@@ -7,7 +7,7 @@ import { savePet, type FormState } from "@/app/actions/account";
 import { BTN, Card, CardHeader, Field, INPUT, LABEL, Toggle } from "@/components/ui";
 import { Select } from "@/components/forms/Select";
 import { PET_SIZES, PET_SIZE_LABELS } from "@/lib/constants";
-import { PET_KINDS } from "@/lib/pets";
+import { PET_KINDS, petKindOf, type PetKind } from "@/lib/pets";
 import { ImagePicker } from "./ImagePicker";
 
 type Trait = { label: string; tone: "neutral" | "warning" };
@@ -78,17 +78,36 @@ function ChoiceGroup({ name, legend, options, defaultValue, error, onChange }: {
   );
 }
 
-export function PetForm({ pet, next, cancelHref }: { pet?: PetFormValues; next?: string | null; cancelHref: string }) {
+export function PetForm({
+  pet,
+  next,
+  cancelHref,
+  enabledKinds,
+}: {
+  pet?: PetFormValues;
+  next?: string | null;
+  cancelHref: string;
+  /** pet kinds open on the platform (getEnabledPetKinds()); an existing pet keeps its own species either way */
+  enabledKinds: readonly PetKind[];
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(savePet.bind(null, pet?.id ?? null), undefined);
   const t = useTranslations("account.petForm");
   const tc = useTranslations("common");
-  const otherSuggestions = OTHER_KINDS.map((k) => tc(`enums.petKind.${k}`));
+  const otherSuggestions = OTHER_KINDS.filter((k) => enabledKinds.includes(k)).map((k) => tc(`enums.petKind.${k}`));
+  // Species choices: the open kinds (OTHER covers every open non-dog/cat kind), plus the pet's current species.
+  const speciesOptions = SPECIES.filter((o) =>
+    o.value === pet?.species || (o.value === "OTHER" ? enabledKinds.some((k) => k !== "DOG" && k !== "CAT") : enabledKinds.includes(o.value)),
+  );
+  const defaultSpecies = pet?.species ?? speciesOptions[0]?.value ?? "DOG";
+  const fixedSpecies = speciesOptions.length === 1 ? speciesOptions[0] : null;
+  // An existing pet of a kind that isn't open (yet): still editable, but not bookable.
+  const closedKind = pet && !enabledKinds.includes(petKindOf(pet)) ? petKindOf(pet) : null;
   const suggestions: Trait[] = SUGGESTIONS.map((s) => ({ label: t(`suggestions.${s.key}`), tone: s.tone }));
   const [traits, setTraits] = useState<Trait[]>(pet?.traits ?? []);
   const [draft, setDraft] = useState("");
   const [draftWarning, setDraftWarning] = useState(false);
   const fe = state?.fieldErrors ?? {};
-  const [species, setSpecies] = useState(pet?.species ?? "DOG");
+  const [species, setSpecies] = useState(defaultSpecies);
   const [otherKind, setOtherKind] = useState(pet?.speciesOther ?? "");
   // hide the server's "what kind of pet?" error once the field has been edited again
   const [kindErrorFor, setKindErrorFor] = useState<typeof state>(undefined);
@@ -127,14 +146,33 @@ export function PetForm({ pet, next, cancelHref }: { pet?: PetFormValues; next?:
               <input autoComplete="off" className={INPUT} defaultValue={pet?.breed ?? ""} maxLength={60} name="breed" placeholder={t("breedPlaceholder")} />
             </Field>
           </div>
-          <ChoiceGroup
-            defaultValue={pet?.species ?? "DOG"}
-            error={fe.species}
-            legend={t("speciesLegend")}
-            name="species"
-            onChange={setSpecies}
-            options={SPECIES.map((o) => ({ ...o, label: t(`species.${o.value}`) }))}
-          />
+          {fixedSpecies ? (
+            <div className="flex flex-col gap-space-xs" data-testid="species-fixed">
+              <span className={LABEL}>{t("speciesLegend")}</span>
+              <input name="species" type="hidden" value={fixedSpecies.value} />
+              <span className="inline-flex w-fit items-center gap-1.5 min-h-11 px-space-md py-space-xs rounded-xl border-[1.5px] border-primary-container bg-[#EBF3EF] font-label-lg text-label-lg text-primary">
+                <span className="material-symbols-outlined text-lg">{fixedSpecies.icon}</span>
+                {t(`species.${fixedSpecies.value}`)}
+              </span>
+              {fixedSpecies.value === "DOG" && !closedKind && <span className="font-body-sm text-body-sm text-on-surface-variant">{t("dogsOnlyHint")}</span>}
+              {fe.species?.[0] && <span className="font-body-sm text-body-sm text-error">{fe.species[0]}</span>}
+            </div>
+          ) : (
+            <ChoiceGroup
+              defaultValue={defaultSpecies}
+              error={fe.species}
+              legend={t("speciesLegend")}
+              name="species"
+              onChange={setSpecies}
+              options={speciesOptions.map((o) => ({ ...o, label: t(`species.${o.value}`) }))}
+            />
+          )}
+          {closedKind && (
+            <p className="flex items-start gap-1.5 rounded-xl bg-surface-container-low p-space-sm font-body-sm text-body-sm text-on-surface-variant" data-testid="closed-kind-note">
+              <span className="material-symbols-outlined text-base text-primary">info</span>
+              {t("closedKindNote", { kind: tc(`enums.petKindPlural.${closedKind}`), name: pet!.name })}
+            </p>
+          )}
           {species === "OTHER" && (
             <Field error={kindErrorFor === state ? undefined : fe.speciesOther} hint={t("otherKindHint")} label={t("otherKindLabel")}>
               <input

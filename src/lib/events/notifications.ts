@@ -59,8 +59,23 @@ function bookingNotifications(event: Extract<DomainEvent, { bookingId: string }>
           },
         },
       ];
+    case "booking.accepted":
+      // Request-first: the sitter said yes, the pet parent pays next.
+      return [
+        {
+          userId: b.ownerId,
+          payload: { title: `${sitter} accepted your request`, body: `Complete payment to confirm ${pet}'s ${noun}.`, url: `${ownerUrl(b)}/pay`, tag },
+        },
+      ];
     case "booking.confirmed":
-      return [{ userId: b.ownerId, payload: { title: "Booking confirmed", body: `${sitter} confirmed ${pet}'s ${noun}.`, url: ownerUrl(b), tag } }];
+      // Paid by the pet parent (or confirmed by an admin).
+      return [
+        {
+          userId: b.sitter.userId,
+          payload: { title: "Booking confirmed", body: `${b.owner.firstName} paid — ${pet}'s ${noun} is confirmed.`, url: sitterUrl(b), tag },
+        },
+        ...(event.actor === "ADMIN" ? [{ userId: b.ownerId, payload: { title: "Booking confirmed", body: `${pet}'s ${noun} with ${sitter} is confirmed.`, url: ownerUrl(b), tag } }] : []),
+      ];
     case "booking.declined":
       return [
         {
@@ -72,6 +87,13 @@ function bookingNotifications(event: Extract<DomainEvent, { bookingId: string }>
       return [{ userId: b.ownerId, payload: { title: `${pet}'s ${noun} is complete`, body: `How was ${pet}'s ${noun}? Leave a review`, url: ownerUrl(b), tag } }];
     case "booking.cancelled": {
       const actor = event.actor;
+      if (actor === "SYSTEM") {
+        // An accepted request that wasn't paid in time.
+        return [
+          { userId: b.ownerId, payload: { title: "Booking request expired", body: `Payment wasn't completed, so ${pet}'s ${noun} with ${sitter} was cancelled.`, url: ownerUrl(b), tag } },
+          { userId: b.sitter.userId, payload: { title: "Booking request expired", body: `${b.owner.firstName} didn't complete payment, so ${pet}'s ${noun} was cancelled.`, url: sitterUrl(b), tag } },
+        ];
+      }
       const toSitter: Out = {
         userId: b.sitter.userId,
         payload: {

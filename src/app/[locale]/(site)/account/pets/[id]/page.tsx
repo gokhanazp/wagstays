@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { db } from "@/lib/db";
 import { Card, PageHeader } from "@/components/ui";
 import { PetForm } from "../../_components/PetForm";
@@ -18,9 +19,9 @@ export default async function EditPetPage({ params }: PageProps<"/[locale]/accou
   const pet = await db.pet.findUnique({ where: { id }, include: { traits: true } });
   if (!pet || pet.ownerId !== user.id || pet.archivedAt) notFound();
 
-  const [t, tc] = await Promise.all([getTranslations("account.pets.edit"), getTranslations("common.nav")]);
+  const [t, tc, enabledKinds] = await Promise.all([getTranslations("account.pets.edit"), getTranslations("common.nav"), getEnabledPetKinds()]);
   const upcoming = await db.booking.count({
-    where: { petId: pet.id, status: { in: ["PENDING", "CONFIRMED"] }, endAt: { gte: new Date() } },
+    where: { petId: pet.id, status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] }, endAt: { gte: new Date() } },
   });
 
   return (
@@ -34,6 +35,7 @@ export default async function EditPetPage({ params }: PageProps<"/[locale]/accou
       </div>
       <PetForm
         cancelHref="/account/pets"
+        enabledKinds={enabledKinds}
         pet={{
           id: pet.id,
           name: pet.name,

@@ -50,12 +50,14 @@
       "cancelledText": "Rien d'annulé ni de refusé — tant mieux!"
     },
     "leaveReview": "Laisser un avis",
-    "viewDetails": "Voir les détails"
+    "viewDetails": "Voir les détails",
+    "payNow": "Payer maintenant"
   },
   "detail": {
     "notices": {
       "cancelled": "Votre réservation a été annulée. Les WagPoints utilisés ont été remis dans votre portefeuille.",
-      "reviewed": "Merci! Votre avis est maintenant publié sur le profil du gardien."
+      "reviewed": "Merci! Votre avis est maintenant publié sur le profil du gardien.",
+      "paid": "Paiement reçu — votre réservation est confirmée! 🎉"
     },
     "timeline": {
       "title": "Historique",
@@ -66,12 +68,16 @@
       "cancelledByYou": "Annulée par vous",
       "cancelledBy": "Annulée par {name}",
       "cancelledBySupport": "Annulée par le soutien WagStays",
-      "reviewed": "Vous avez laissé un avis"
+      "reviewed": "Vous avez laissé un avis",
+      "acceptedBy": "Acceptée par {name}",
+      "paid": "Payée — réservation confirmée",
+      "lapsed": "Annulée — paiement non effectué à temps"
     },
     "next": {
       "pending": "En attente de l'acceptation de {name}",
       "upcoming": "À venir — à bientôt!",
-      "inProgress": "En cours ou en attente du compte rendu de {name}"
+      "inProgress": "En cours ou en attente du compte rendu de {name}",
+      "accepted": "Payez d'ici le {time} pour confirmer"
     },
     "care": {
       "title": "Instructions de soins",
@@ -91,7 +97,7 @@
       "title": "Détail du prix",
       "line": "{quantity} × {price}",
       "subtotal": "Sous-total — {service}",
-      "protection": "Protection vétérinaire WagShield",
+      "protection": "Frais de protection",
       "serviceFee": "Frais de service de la plateforme",
       "discount": "Rabais WagPoints",
       "tax": "TVH",
@@ -111,7 +117,9 @@
       "meetGreet": "Rencontre préalable demandée",
       "payment": "Paiement",
       "cardEnding": "{brand} se terminant par {last4}",
-      "cardOnFile": "Carte enregistrée"
+      "dueBy": "Paiement dû d'ici le {time}",
+      "notCharged": "Aucun débit — vous paierez quand {name} acceptera",
+      "notPaid": "Aucun débit"
     },
     "noteFrom": "Note de {name}:",
     "reasonGiven": "Raison donnée:",
@@ -124,7 +132,6 @@
       "hidden": " · Masqué par la modération"
     },
     "actions": {
-      "message": "Écrire à {name}",
       "bookAgain": "Réserver de nouveau",
       "report": "Signaler un problème"
     },
@@ -132,6 +139,14 @@
       "title": "Série hebdomadaire · {count} semaines",
       "week": "Semaine {n}",
       "total": "Total de la série (semaines actives)"
+    },
+    "pay": {
+      "kicker": "Prochaine étape",
+      "title": "{name} a accepté! Payez pour confirmer",
+      "text": "Effectuez le paiement d'ici le <b>{time}</b>, sinon la demande expire et les dates sont libérées.",
+      "total": "Total",
+      "totalSeries": "{count} réservations hebdomadaires",
+      "button": "Payer maintenant · {amount}"
     }
   },
   "cancelForm": {
@@ -257,7 +272,9 @@
     "suggestionsLabel": "Suggestions:",
     "fixFields": "Veuillez corriger les champs en surbrillance.",
     "saveContinue": "Enregistrer et poursuivre la réservation",
-    "addPet": "Ajouter l'animal"
+    "addPet": "Ajouter l'animal",
+    "dogsOnlyHint": "WagStays accueille les chiens pour le moment.",
+    "closedKindNote": "Les réservations pour les {kind} ne sont pas encore ouvertes sur WagStays. Vous pouvez tout de même garder le profil de {name} à jour."
   },
   "imagePicker": {
     "badType": "Veuillez téléverser une image JPG, PNG ou WebP.",
@@ -433,7 +450,7 @@
       "newRequest": "Nouvelle demande",
       "description": "Une question sur une réservation, un paiement ou votre compte? Notre équipe de Toronto répond habituellement en quelques heures.",
       "title": "Demandes de soutien",
-      "emergency": "Urgence animale? Appelez 24 h/24, 7 j/7",
+      "emergency": "Problème de sécurité urgent? Appelez-nous",
       "preferEmail": "Vous préférez le courriel?",
       "contact": "Contacter le soutien",
       "emptyText": "Si quelque chose ne va pas avec une réservation, un paiement ou votre compte, envoyez-nous une demande et nous nous en occuperons.",
@@ -494,7 +511,7 @@
     },
     "safety": {
       "title": "Un animal ou une personne est-il en danger en ce moment?",
-      "text": "Appelez notre ligne de sécurité 24 h/24, 7 j/7 au <tel>{phone}</tel>. En cas d'urgence médicale, communiquez avec la clinique vétérinaire d'urgence la plus proche ou composez le 911. Les signalements de sécurité envoyés ici sont marqués urgents et traités en priorité."
+      "text": "Appelez-nous au <tel>{phone}</tel>. En cas d'urgence médicale, communiquez avec la clinique vétérinaire d'urgence la plus proche ou composez le 911. Les signalements de sécurité envoyés ici sont marqués urgents et traités en priorité."
     }
   },
   "dataExport": {
@@ -532,7 +549,8 @@
       "invalidTraits": "Traits invalides.",
       "otherKind": "Veuillez nous dire de quel type d'animal il s'agit (p. ex. Lapin).",
       "saved": "Modifications enregistrées.",
-      "upcoming": "{name} a {count, plural, one {une réservation à venir. Annulez-la} other {# réservations à venir. Annulez-les}} d'abord, puis supprimez ce profil."
+      "upcoming": "{name} a {count, plural, one {une réservation à venir. Annulez-la} other {# réservations à venir. Annulez-les}} d'abord, puis supprimez ce profil.",
+      "kindClosed": "Ce type d'animal n'est pas encore accepté sur WagStays. Pour l'instant, seuls les types d'animaux affichés peuvent être réservés."
     },
     "profile": {
       "firstName": "Veuillez entrer votre prénom.",

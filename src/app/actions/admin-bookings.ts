@@ -34,7 +34,7 @@ function revalidateBooking(bookingId: string) {
 const TransitionSchema = z
   .object({
     bookingId: id,
-    to: z.enum(["CONFIRMED", "DECLINED", "COMPLETED", "CANCELLED"], "Please choose an action."),
+    to: z.enum(["ACCEPTED", "CONFIRMED", "DECLINED", "COMPLETED", "CANCELLED"], "Please choose an action."),
     reason: z.string().trim().max(500, "Please keep the reason under 500 characters.").optional().default(""),
   })
   .refine((d) => d.to !== "CANCELLED" || d.reason.length >= 5, {
@@ -66,7 +66,7 @@ export async function adminTransitionBooking(_: AdminActionState, formData: Form
   await audit(admin.id, `booking.${to.toLowerCase()}`, "Booking", bookingId, { from: booking.status, to, reason: reason || undefined });
   revalidateBooking(bookingId);
   if (to === "COMPLETED") revalidatePath(`/sitters/${booking.sitter.slug}`);
-  const verb = { CONFIRMED: "confirmed", DECLINED: "declined", COMPLETED: "marked as completed", CANCELLED: "cancelled" }[to];
+  const verb = { ACCEPTED: "accepted (awaiting payment)", CONFIRMED: "confirmed", DECLINED: "declined", COMPLETED: "marked as completed", CANCELLED: "cancelled" }[to];
   return { ok: true, message: `Booking ${verb}.` };
 }
 

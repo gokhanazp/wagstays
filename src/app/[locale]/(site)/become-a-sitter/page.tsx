@@ -1,11 +1,11 @@
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localeAlternates } from "@/lib/seo/site";
-import { getFees } from "@/lib/settings";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveCities, getActiveCity } from "@/lib/queries";
-import { formatMoney, formatRating } from "@/lib/format";
+import { formatRating } from "@/lib/format";
 import { ApplicationForm } from "./_components/ApplicationForm";
 import { EarningsEstimator, FaqAccordion } from "./_components/SidebarWidgets";
 
@@ -17,16 +17,14 @@ export async function generateMetadata(): Promise<Metadata> {
 const FILL = { fontVariationSettings: "'FILL' 1" };
 
 export default async function BecomeASitterPage() {
-  const { vetCoverageCents } = await getFees();
-  const [user, city, cities] = await Promise.all([getCurrentUser(), getActiveCity(), getActiveCities()]);
+  const [user, city, cities, enabledKinds] = await Promise.all([getCurrentUser(), getActiveCity(), getActiveCities(), getEnabledPetKinds()]);
   const [t, locale] = await Promise.all([getTranslations("apply"), getLocale()]);
-  const coverage = formatMoney(vetCoverageCents, { locale });
 
   const trustChips = [
     { icon: "verified", color: "text-primary", label: t("landing.chips.free") },
-    { icon: "health_and_safety", color: "text-secondary", label: t("landing.chips.coverage", { amount: coverage }) },
+    { icon: "handshake", color: "text-secondary", label: t("landing.chips.meetGreet") },
     { icon: "payments", color: "text-primary", label: t("landing.chips.payouts") },
-    { icon: "headset_mic", color: "text-tertiary-container", label: t("landing.chips.support") },
+    { icon: "mail", color: "text-tertiary-container", label: t("landing.chips.support") },
   ];
 
   const approvalSteps = [
@@ -38,7 +36,7 @@ export default async function BecomeASitterPage() {
   const faqs = [
     { q: t("sidebar.faq.rates.q"), a: t("sidebar.faq.rates.a") },
     { q: t("sidebar.faq.paid.q"), a: t("sidebar.faq.paid.a") },
-    { q: t("sidebar.faq.wrong.q"), a: t("sidebar.faq.wrong.a", { coverage }) },
+    { q: t("sidebar.faq.wrong.q"), a: t("sidebar.faq.wrong.a") },
   ];
 
   const sidebar = (
@@ -64,12 +62,12 @@ export default async function BecomeASitterPage() {
           </div>
           <div className="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
             <span className="material-symbols-outlined text-primary text-base">check_circle</span>
-            <span>{t.rich("sidebar.vetCare", { coverage, b: (c) => <strong>{c}</strong> })}</span>
+            <span>{t.rich("sidebar.meetGreet", { b: (c) => <strong>{c}</strong> })}</span>
           </div>
         </div>
       </div>
       {/* Application Process Timeline Card */}
-      <div className="bg-surface-container-lowest p-space-lg rounded-3xl shadow-sm flex flex-col gap-space-md">
+      <div className="bg-surface-container-lowest p-space-lg rounded-3xl shadow-sm flex flex-col gap-space-md scroll-mt-28" id="how-approval-works">
         <h3 className="font-title-md text-title-md text-on-surface flex items-center gap-2">
           <span className="material-symbols-outlined text-primary" style={FILL}>
             timeline
@@ -206,6 +204,7 @@ export default async function BecomeASitterPage() {
               </div>
             </header>
             <ApplicationForm
+              enabledKinds={enabledKinds}
               isLoggedIn={!!user}
               neighbourhoods={cities.flatMap((c) => c.neighbourhoods.map((n) => ({ id: n.id, label: cities.length > 1 ? `${n.name}, ${c.name}` : n.name })))}
               prefill={{

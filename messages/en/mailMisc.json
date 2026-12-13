@@ -32,7 +32,7 @@
     "sitter": {
       "preheader": "One more step to start sitting with WagStays.",
       "intro": "Your email is confirmed. One more step to start sitting with WagStays: finish your sitter application.",
-      "next": "Once it's in, you'll book a short video Meet & Greet with our team, and we'll review your documents.",
+      "next": "Once it's in, you'll book a short Meet & Greet call with our team, and we'll review your documents.",
       "button": "Finish my application",
       "inReview": "Your application {code} is in review. You can check its status at any time.",
       "statusButton": "Check my application"
@@ -46,7 +46,7 @@
       "preheader": "Your tracking code is {code}.",
       "title": "We received your application",
       "intro": "Thanks for applying to sit with WagStays! Our team is now reviewing your application.",
-      "next": "Next step: book your 15-minute video Meet & Greet with our team from your status page.",
+      "next": "Next step: book your 15-minute Meet & Greet call with our team from your status page.",
       "note": "Keep your tracking code handy: you'll need it to check your status."
     },
     "meetGreet": {
@@ -55,8 +55,8 @@
       "preheader": "See you on {when}.",
       "title": "Your Meet & Greet is booked",
       "titleChanged": "Your Meet & Greet has a new time",
-      "intro": "It's a 15-minute video call with our team to get to know you and answer your questions.",
-      "link": "We'll email you the video call link before your appointment.",
+      "intro": "It's a 15-minute phone call with our team to get to know you and answer your questions.",
+      "link": "We'll call you at the phone number on your application at the time you chose.",
       "date": "Date",
       "time": "Time",
       "timeValue": "{time} (Toronto time)",

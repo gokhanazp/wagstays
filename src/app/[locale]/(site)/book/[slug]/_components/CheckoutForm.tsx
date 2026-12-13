@@ -7,7 +7,7 @@ import { createBooking } from "@/app/actions/booking";
 import { Select } from "@/components/forms/Select";
 import { MobileStickyBar, STICKY_BAR_BTN } from "@/components/MobileStickyBar";
 import { formatMoney, formatRating } from "@/lib/format";
-import { priceBooking, type Fees } from "@/lib/pricing";
+import { priceBooking, serviceFeePercent, type Fees } from "@/lib/pricing";
 import { holidaysForDates } from "@/lib/holidays";
 import { petNames } from "@/lib/pets";
 import { isPuppy, quoteBooking } from "@/lib/quote";
@@ -89,7 +89,6 @@ type Props = {
     occurrenceDates: string[][];
     occurrenceCount: number;
   };
-  owner: { fullName: string; wagPointsCents: number };
   taxRateBps: number;
   fees: Fees;
   /** WagPoints earn rate (basis points) for the "You'll earn ~$X" hint. */
@@ -112,44 +111,6 @@ const REACTION_OPTIONS = [
   { key: "cats", value: "Wary of cats / may bark" },
   { key: "reactive", value: "Reactive to other dogs (keep a distance)" },
 ] as const;
-
-type Brand = "Visa" | "Mastercard" | "Amex";
-const BRANDS: Brand[] = ["Visa", "Mastercard", "Amex"];
-
-function detectBrand(digits: string): Brand | null {
-  if (/^4/.test(digits)) return "Visa";
-  if (/^3[47]/.test(digits)) return "Amex";
-  if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(digits)) return "Mastercard";
-  return null;
-}
-
-function formatCard(digits: string, brand: Brand | null) {
-  if (brand === "Amex") return [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 15)].filter(Boolean).join(" ");
-  return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-}
-
-function luhn(digits: string) {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let n = Number(digits[digits.length - 1 - i]);
-    if (i % 2 === 1) {
-      n *= 2;
-      if (n > 9) n -= 9;
-    }
-    sum += n;
-  }
-  return sum % 10 === 0;
-}
-
-function expiryValid(v: string) {
-  const m = /^(\d{2})\/(\d{2})$/.exec(v);
-  if (!m) return false;
-  const month = Number(m[1]);
-  const year = 2000 + Number(m[2]);
-  if (month < 1 || month > 12) return false;
-  const now = new Date();
-  return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
-}
 
 type T = ReturnType<typeof useTranslations<"booking.checkout">>;
 
@@ -177,7 +138,6 @@ export function CheckoutForm({
   pets,
   initialPetIds,
   schedule,
-  owner,
   taxRateBps,
   fees,
   addPetHref,
@@ -188,11 +148,6 @@ export function CheckoutForm({
   const locale = useLocale();
   const [state, formAction, pending] = useActionState(createBooking.bind(null, sitter.slug), undefined);
   const [petIds, setPetIds] = useState(initialPetIds);
-  const canUsePoints = owner.wagPointsCents > 0;
-  const [applyPoints, setApplyPoints] = useState(canUsePoints);
-  const [cardDigits, setCardDigits] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [cvc, setCvc] = useState("");
   const [clientError, setClientError] = useState<string | null>(null);
 
   const selected = useMemo(() => petIds.map((id) => pets.find((p) => p.id === id)).filter((p): p is Pet => !!p), [petIds, pets]);
@@ -207,11 +162,10 @@ export function CheckoutForm({
   const multi = service.petLimit > 1;
   const togglePet = (id: string) =>
     setPetIds((cur) => (cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : multi ? [...cur, id] : [id]));
-  const brand = detectBrand(cardDigits);
-  const maxLen = brand === "Amex" ? 15 : 16;
 
   // One booking row per weekly occurrence, each with its own quote (holidays differ by week) — the same
-  // quoteBooking() + priceBooking() the server runs. WagPoints apply to the first occurrence only.
+  // quoteBooking() + priceBooking() the server runs. Request-first: nothing is charged here, and WagPoints are
+  // applied when the pet parent pays after the sitter accepts.
   const quotes = useMemo(
     () =>
       schedule.occurrenceDates.map((dates) =>
@@ -228,16 +182,14 @@ export function CheckoutForm({
   const quote = quotes[0];
   const prices = useMemo(
     () =>
-      quotes.map((q, i) =>
+      quotes.map((q) =>
         priceBooking({
           subtotalCents: q.subtotalCents,
           taxRateBps,
           fees,
-          applyWagPoints: i === 0 && applyPoints && canUsePoints,
-          wagPointsBalanceCents: owner.wagPointsCents,
         }),
       ),
-    [quotes, taxRateBps, fees, applyPoints, canUsePoints, owner.wagPointsCents],
+    [quotes, taxRateBps, fees],
   );
   const price = prices[0];
   const series = schedule.weeks > 1;
@@ -245,7 +197,6 @@ export function CheckoutForm({
   const restSame = prices.slice(1).every((p) => p.totalCents === prices[1]?.totalCents);
   const totalCents = price.totalCents + restCents;
   const conflicts = schedule.conflictsByCount[Math.max(1, selected.length)] ?? schedule.conflictsByCount[1] ?? [];
-  const pointsOff = Math.min(fees.wagPointsDiscountCents, owner.wagPointsCents);
   const money = (c: number) => formatMoney(c, { exact: true, locale });
   const total = money(totalCents);
   const unavailable = conflicts.length > 0;
@@ -256,10 +207,6 @@ export function CheckoutForm({
     if (!pet) msg = t("errors.noPet");
     else if (blockedPet) msg = `${blockedPet.name}: ${blockedPet.blocked}.`;
     else if (overLimit) msg = service.oneNote ? `${service.oneNote}.` : t("errors.maxPets", { count: service.petLimit });
-    else if (!brand) msg = t("errors.cardBrand");
-    else if (cardDigits.length !== maxLen || !luhn(cardDigits)) msg = t("errors.cardNumber");
-    else if (!expiryValid(expiry)) msg = t("errors.expiry");
-    else if (!new RegExp(`^\\d{${brand === "Amex" ? 4 : 3}}$`).test(cvc)) msg = t("errors.cvc", { digits: brand === "Amex" ? 4 : 3 });
     setClientError(msg);
     if (msg) e.preventDefault();
   }
@@ -295,8 +242,6 @@ export function CheckoutForm({
       {schedule.recurring && <input type="hidden" name="recurring" value="1" />}
       {schedule.recurring && <input type="hidden" name="weeks" value={schedule.weeks} />}
       {schedule.meet && <input type="hidden" name="meet" value="1" />}
-      {brand && <input type="hidden" name="cardBrand" value={brand} />}
-      <input type="hidden" name="cardLast4" value={cardDigits.slice(-4)} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg md:gap-space-xl items-start">
         <div className="lg:col-span-8 flex flex-col gap-space-lg md:gap-space-xl min-w-0">
@@ -622,150 +567,25 @@ export function CheckoutForm({
             </div>
           </section>
 
-          {/* 3. Payment */}
-          <section className="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-lg">
-            <div className="flex flex-wrap items-center justify-between gap-space-sm">
-              <div className="flex items-center gap-space-sm">
-                <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-                  <span className="material-symbols-outlined text-xl">credit_card</span>
-                </div>
-                <h2 className="font-title-md text-title-md text-on-surface">{t("payment.title")}</h2>
+          {/* 3. What happens next (request-first: no payment on this page) */}
+          <section className="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md" data-testid="request-steps">
+            <div className="flex items-center gap-space-sm">
+              <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+                <span className="material-symbols-outlined text-xl">forum</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-                <span className="material-symbols-outlined text-sm">lock</span>
-                {t("payment.ssl")}
-              </div>
+              <h2 className="font-title-md text-title-md text-on-surface">{t("request.title")}</h2>
             </div>
-
-            <div className="bg-secondary-fixed/50 p-space-md rounded-xl flex flex-wrap items-center justify-between gap-space-md">
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base">savings</span>
-                </div>
-                <div>
-                  <span className="font-label-lg text-label-lg text-on-surface block">{t("payment.wallet")}</span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant">
-                    {t.rich("payment.balance", {
-                      amount: money(owner.wagPointsCents),
-                      b: (c) => <strong className="text-secondary font-bold">{c}</strong>,
-                    })}
-                  </span>
-                </div>
-              </div>
-              <label
-                className={`flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-sm transition-all ${
-                  canUsePoints ? "cursor-pointer hover:bg-surface-container" : "opacity-60 cursor-not-allowed"
-                }`}
-              >
-                <input
-                  checked={applyPoints && canUsePoints}
-                  className="accent-primary w-4 h-4 rounded"
-                  disabled={!canUsePoints}
-                  id="use-points"
-                  name="applyWagPoints"
-                  onChange={(e) => setApplyPoints(e.target.checked)}
-                  type="checkbox"
-                />
-                <span className="font-label-md text-label-md text-on-surface font-semibold">
-                  {t("payment.applyOff", { amount: money(canUsePoints ? pointsOff : fees.wagPointsDiscountCents) })}
-                </span>
-              </label>
-            </div>
-
-            <div className="flex flex-col gap-space-md">
-              <div className="flex flex-col gap-space-xs">
-                <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="card-holder">
-                  {t("payment.cardholder")}
-                </label>
-                <input
-                  autoComplete="cc-name"
-                  className="w-full h-12 px-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
-                  defaultValue={owner.fullName}
-                  id="card-holder"
-                  name="cardholderName"
-                  placeholder={t("payment.fullName")}
-                  required
-                  type="text"
-                />
-              </div>
-              <div className="flex flex-col gap-space-xs">
-                <label className="font-label-md text-label-md text-on-surface font-semibold flex flex-wrap items-center justify-between gap-x-space-sm gap-y-1" htmlFor="card-number">
-                  <span>{t("payment.cardNumber")}</span>
-                  <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-2">
-                    {BRANDS.map((b) => (
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-xs font-bold transition-colors ${
-                          brand === b ? "bg-primary text-on-primary" : "bg-surface-container"
-                        }`}
-                        key={b}
-                      >
-                        {b}
-                      </span>
-                    ))}
-                  </span>
-                </label>
-                <div className="relative">
-                  {/* No `name`: the full number never leaves the browser. */}
-                  <input
-                    autoComplete="cc-number"
-                    className="w-full h-12 pl-space-md pr-12 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm tracking-wide placeholder:text-outline"
-                    id="card-number"
-                    inputMode="numeric"
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "");
-                      setCardDigits(digits.slice(0, detectBrand(digits) === "Amex" ? 15 : 16));
-                    }}
-                    placeholder="1234 5678 9012 3456"
-                    type="text"
-                    value={formatCard(cardDigits, brand)}
-                  />
-                  <span className="material-symbols-outlined absolute right-3.5 top-3 text-primary">credit_card</span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-space-md">
-                <div className="flex flex-col gap-space-xs">
-                  <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="card-expiry">
-                    {t("payment.expiry")}
-                  </label>
-                  <input
-                    autoComplete="cc-exp"
-                    className="w-full h-12 px-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm text-center placeholder:text-outline"
-                    id="card-expiry"
-                    inputMode="numeric"
-                    onChange={(e) => {
-                      const d = e.target.value.replace(/\D/g, "").slice(0, 4);
-                      setExpiry(d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d);
-                    }}
-                    placeholder={t("payment.expiryPlaceholder")}
-                    type="text"
-                    value={expiry}
-                  />
-                </div>
-                <div className="flex flex-col gap-space-xs">
-                  <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" htmlFor="card-cvv">
-                    <span>{t("payment.cvv")}</span>
-                    <span
-                      className="material-symbols-outlined text-sm text-on-surface-variant cursor-help"
-                      title={t("payment.cvvHelp")}
-                    >
-                      help_outline
-                    </span>
-                  </label>
-                  <input
-                    autoComplete="cc-csc"
-                    className="w-full h-12 px-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm text-center placeholder:text-outline"
-                    id="card-cvv"
-                    inputMode="numeric"
-                    maxLength={4}
-                    onChange={(e) => setCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                    placeholder={t("payment.digits", { count: brand === "Amex" ? 4 : 3 })}
-                    type="password"
-                    value={cvc}
-                  />
-                </div>
-              </div>
-            </div>
-
+            <ol className="flex flex-col gap-space-sm">
+              {(["send", "chat", "pay"] as const).map((k, i) => (
+                <li className="flex items-start gap-space-sm" key={k}>
+                  <span className="w-7 h-7 rounded-full bg-surface-container text-primary font-label-md text-label-md font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                  <div className="min-w-0">
+                    <div className="font-label-lg text-label-lg text-on-surface">{t(`request.${k}Title`, { name: sitter.firstName })}</div>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant">{t(`request.${k}Text`, { name: sitter.firstName })}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <div className="bg-surface-container-low p-space-md rounded-xl flex items-start gap-space-sm">
               <span className="material-symbols-outlined text-primary text-xl mt-0.5">event_available</span>
               <div>
@@ -900,28 +720,11 @@ export function CheckoutForm({
               ))}
               <div className="flex justify-between items-center gap-space-sm font-body-md text-body-md text-on-surface-variant">
                 <span className="flex items-center gap-1">
-                  {t("summary.wagShield")}
-                  <InfoTip {...feeText.wagShield} />
-                </span>
-                <span className="font-semibold text-on-surface">{money(price.protectionFeeCents)}</span>
-              </div>
-              <div className="flex justify-between items-center gap-space-sm font-body-md text-body-md text-on-surface-variant">
-                <span className="flex items-center gap-1">
-                  {t("summary.serviceFee")}
+                  {t("summary.serviceFee", { pct: serviceFeePercent(fees.serviceFeeBps, locale) })}
                   <InfoTip {...feeText.serviceFee} />
                 </span>
                 <span className="font-semibold text-on-surface">{money(price.serviceFeeCents)}</span>
               </div>
-              {price.discountCents > 0 && (
-                <div className="flex justify-between items-center gap-space-sm font-body-md text-body-md text-secondary font-medium">
-                  <span className="flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm">local_offer</span>
-                    {series ? t("summary.discountFirst") : t("summary.discount")}
-                    <InfoTip {...feeText.wagPoints} />
-                  </span>
-                  <span>-{money(price.discountCents)}</span>
-                </div>
-              )}
               <div className="flex justify-between items-center gap-space-sm font-body-md text-body-md text-on-surface-variant">
                 <span className="flex items-center gap-1">
                   {t("summary.tax", { label: tax, pct: (taxRateBps / 100).toLocaleString(intlLocale(locale), { maximumFractionDigits: 3 }) })}
@@ -949,7 +752,7 @@ export function CheckoutForm({
 
             <div className="bg-surface-container p-space-md rounded-xl flex justify-between items-baseline gap-space-sm mt-space-xs">
               <div>
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block">{t("summary.totalDue")}</span>
+                <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold block">{t("summary.estimatedTotal")}</span>
                 <span className="font-label-sm text-label-sm text-primary font-medium">
                   {series ? t(stay ? "summary.seriesBookings" : "summary.seriesVisits", { weeks: schedule.weeks, tax }) : t("summary.inclTax", { tax })}
                 </span>
@@ -958,6 +761,10 @@ export function CheckoutForm({
                 {total}
               </div>
             </div>
+            <p className="-mt-space-xs flex items-start justify-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant text-center" data-testid="not-charged">
+              <span className="material-symbols-outlined text-base text-primary">lock</span>
+              <span>{t.rich("summary.notCharged", { name: sitter.firstName, b: (c) => <strong className="text-on-surface">{c}</strong> })}</span>
+            </p>
             <EarnPointsNote className="justify-center -mt-space-xs" earnRateBps={earnRateBps} subtotalCents={price.subtotalCents} />
             <Link
               className="self-center -mt-space-xs inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold hover:underline"
@@ -976,9 +783,9 @@ export function CheckoutForm({
               type="submit"
             >
               <span className="material-symbols-outlined text-xl transition-transform group-hover:scale-110">
-                {pending ? "progress_activity" : "shield_lock"}
+                {pending ? "progress_activity" : "send"}
               </span>
-              <span>{pending ? t("summary.processing") : t("summary.pay", { total })}</span>
+              <span>{pending ? t("summary.sending") : t("summary.send", { name: sitter.firstName })}</span>
             </button>
             {notReady && !error && (
               <a className="font-body-sm text-body-sm text-on-surface-variant text-center flex items-center justify-center gap-1 hover:text-primary" href="#before-booking">
@@ -1010,14 +817,6 @@ export function CheckoutForm({
                 <span className="material-symbols-outlined text-primary text-base">verified_user</span>
                 <span>{t("summary.moneyBack")}</span>
               </div>
-              <div className="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
-                <span className="material-symbols-outlined text-primary text-base">local_hospital</span>
-                <span>{t("summary.vetCoverage", { amount: formatMoney(fees.vetCoverageCents, { locale }) })}</span>
-              </div>
-              <div className="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
-                <span className="material-symbols-outlined text-primary text-base">support_agent</span>
-                <span>{t("summary.support")}</span>
-              </div>
             </div>
           </div>
           <div className="bg-primary/5 p-space-md rounded-2xl flex items-center gap-space-sm">
@@ -1042,8 +841,8 @@ export function CheckoutForm({
           onClick={() => document.getElementById("booking-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
           type="button"
         >
-          <span className="material-symbols-outlined text-lg">shield_lock</span>
-          {t("summary.reviewPay")}
+          <span className="material-symbols-outlined text-lg">send</span>
+          {t("summary.reviewSend")}
         </button>
       </MobileStickyBar>
     </form>

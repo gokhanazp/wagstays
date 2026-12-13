@@ -172,6 +172,7 @@ export async function buildDataExport(userId: string) {
             photos: { select: { url: true, caption: true } },
             availability: { select: { weekday: true, startMinute: true, endMinute: true } },
             timeOff: { select: { startDate: true, endDate: true, note: true } },
+            dayOverrides: { select: { date: true, open: true }, orderBy: { date: "asc" } },
             createdAt: true,
           },
         })
@@ -360,7 +361,7 @@ export async function buildDataExport(userId: string) {
 export async function deletionBlockers(userId: string) {
   const bookings = await db.booking.findMany({
     where: {
-      status: { in: ["PENDING", "CONFIRMED"] },
+      status: { in: ["PENDING", "ACCEPTED", "CONFIRMED"] },
       endAt: { gt: new Date() },
       OR: [{ ownerId: userId }, { sitter: { userId } }],
     },

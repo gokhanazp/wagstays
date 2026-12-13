@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { PET_SIZES, PET_SIZE_LABELS } from "@/lib/constants";
 import { PET_KIND_META, petBlockReason, petKindOf } from "@/lib/pets";
 import { PetKindChips } from "@/components/PetKinds";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
 import { formatDistance, formatMoney, formatRating, timeAgo } from "@/lib/format";
 import { getOwnerPets, getSitterBySlug, type SitterDetail } from "@/lib/queries";
 import { getCurrentUser } from "@/lib/session";
@@ -22,6 +23,9 @@ import { addDays, todayIn } from "@/lib/availability-core";
 import { PhotoGallery } from "./_components/PhotoGallery";
 import { ProfileActions } from "./_components/ProfileActions";
 import { ReviewList } from "./_components/ReviewList";
+import { ProfileTabs, type ProfileTab } from "./_components/ProfileTabs";
+import { AreaMap } from "./_components/AreaMap";
+import { publicFirstName } from "@/lib/public-profile";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, sitterSchema } from "@/lib/seo/schema";
 
@@ -79,13 +83,13 @@ const SERVICE_STYLE: Record<ServiceKey, { icon: string; iconBox: string; price: 
     icon: "directions_walk",
     iconBox: "bg-primary-container text-on-primary-container",
     price: "text-primary",
-    featureIcon: "my_location",
+    featureIcon: "chat",
   },
   BOARDING: {
     icon: "cottage",
     iconBox: "bg-secondary-container text-on-secondary-container",
     price: "text-secondary",
-    featureIcon: "nest_cam_wired_stand",
+    featureIcon: "mark_chat_read",
   },
   DAY_CARE: {
     icon: "sunny",
@@ -101,7 +105,7 @@ const SERVICE_STYLE: Record<ServiceKey, { icon: string; iconBox: string; price: 
   },
 };
 
-const SERVICE_ORDER = ["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"];
+const SERVICE_ORDER = ["BOARDING", "DOG_WALKING", "DAY_CARE", "DROP_IN"];
 
 const serviceKey = (type: string): ServiceKey => (type in SERVICE_STYLE ? (type as ServiceKey) : "DROP_IN");
 
@@ -130,11 +134,6 @@ function formatResponseTime(mins: number, t: ProfileT) {
   return t("hero.hours", { count: Math.round(mins / 60) });
 }
 
-/** "Sarah Mitchell" → "Sarah"; duos like "Liam & Priya" keep the full name. */
-function shortName(displayName: string) {
-  return displayName.includes("&") ? displayName : displayName.split(" ")[0];
-}
-
 function ymd(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -159,16 +158,21 @@ export default async function SitterProfilePage({ params }: Props) {
         ? t("readiness.pending")
         : t("readiness.blocked");
 
-  const first = shortName(sitter.displayName);
+  // getSitterBySlug already returns the public name ("Sarah M.") and an approximate location (lib/queries publicSitter).
+  const first = publicFirstName(sitter.displayName);
   const about = {
     paragraphs: sitter.about ? sitter.about.split(/\n\s*\n/) : [sitter.bio],
     residentPetName: sitter.residentPetName,
   };
   const services = [...sitter.services].sort((a, b) => SERVICE_ORDER.indexOf(a.type) - SERVICE_ORDER.indexOf(b.type));
-  const headlineService = services.find((s) => s.type === "DOG_WALKING") ?? services[0];
+  // headline price = the first service in platform order (Boarding first), the same one the booking widget opens on
+  const headlineService = services[0];
   const location = `${sitter.neighbourhood.name}, ${sitter.city.name}`;
   const kinds = sitter.species.map((s) => s.kind);
-  const acceptance = { ...sitter, firstName: first, kinds };
+  const enabledKinds = await getEnabledPetKinds();
+  const shownKinds = kinds.filter((k) => enabledKinds.includes(k as (typeof enabledKinds)[number])); // "Pets I care for": open kinds only
+  // Only kinds open on the platform can be booked: a pet of a closed kind shows as blocked in the widget.
+  const acceptance = { ...sitter, firstName: first, kinds: shownKinds };
   const dogSizes = PET_SIZES.filter((z) => ({ SMALL: sitter.acceptsSmall, MEDIUM: sitter.acceptsMedium, LARGE: sitter.acceptsLarge, GIANT: sitter.acceptsGiant })[z]);
 
   const photos = sitter.photos.length
@@ -269,12 +273,20 @@ export default async function SitterProfilePage({ params }: Props) {
     walkPhotoUrl: r.walkPhotoUrl,
     timeAgo: timeAgo(r.createdAt, now, locale),
     reply: r.sitterReply
-      ? { by: sitter.displayName.split(" ")[0], body: r.sitterReply, timeAgo: r.sitterRepliedAt ? timeAgo(r.sitterRepliedAt, now, locale) : null }
+      ? { by: first, body: r.sitterReply, timeAgo: r.sitterRepliedAt ? timeAgo(r.sitterRepliedAt, now, locale) : null }
       : null,
   }));
 
+  const tabs: { id: ProfileTab; label: string }[] = [
+    { id: "about", label: t("tabs.about") },
+    ...(photos.length > 0 ? [{ id: "gallery" as const, label: t("tabs.gallery") }] : []),
+    { id: "services", label: t("tabs.services") },
+    { id: "availability", label: t("tabs.availability") },
+    { id: "reviews", label: t("tabs.reviews", { count: sitter.reviewCount }) },
+  ];
+
   return (
-    <main className="w-full pt-20 pb-24 lg:pb-0 bg-background min-h-[calc(100vh-320px)]">
+    <main className="w-full pt-20 pb-24 xl:pb-0 bg-background min-h-[calc(100vh-320px)]">
       <JsonLd
         data={[
           sitterSchema(sitter),
@@ -315,13 +327,13 @@ export default async function SitterProfilePage({ params }: Props) {
             <ProfileActions isFavorite={sitter.isFavorite} name={sitter.displayName} sitterId={sitter.id} />
           </div>
 
-          {/* Mobile: one column where the booking widget sits right under the identity card (left column uses
-              `contents` so its sections can be ordered around the widget). Desktop: 8/4 grid with sticky widget. */}
-          <div className="flex flex-col gap-space-lg md:gap-space-xl lg:grid lg:grid-cols-12 items-start">
-            {/* LEFT COLUMN */}
-            <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-space-xl min-w-0 max-lg:[&>*]:order-3">
+          {/* Header block (identity + trust badges), then the booking widget, then the tabbed profile.
+              ≥1280px: 8/4 grid, the widget sits at the top of the right column (not sticky: it can be taller than
+              short laptop screens). Below: one column, widget as its own card between the header and the tabs. */}
+          <div className="flex flex-col gap-space-lg md:gap-space-xl xl:grid xl:grid-cols-12 xl:grid-rows-[auto_1fr] xl:gap-x-space-xl items-start">
+            <div className="w-full min-w-0 flex flex-col gap-space-lg xl:col-span-8 xl:row-start-1">
               {/* Identity hero */}
-              <div className="max-lg:!order-1 w-full bg-surface-container-lowest p-space-md sm:p-space-xl rounded-3xl shadow-sm flex flex-col md:flex-row gap-space-lg items-start md:items-center justify-between relative overflow-hidden">
+              <div className="w-full bg-surface-container-lowest p-space-md sm:p-space-xl rounded-3xl shadow-sm flex flex-col md:flex-row gap-space-lg items-start md:items-center justify-between relative overflow-hidden">
                 <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary/5 blur-2xl pointer-events-none" />
                 <div className="flex flex-row gap-space-md sm:gap-space-lg items-start sm:items-center min-w-0">
                   <div className="relative shrink-0">
@@ -409,25 +421,6 @@ export default async function SitterProfilePage({ params }: Props) {
                   </div>
                 )}
               </div>
-
-              {/* Photo gallery */}
-              {photos.length > 0 && (
-                <div className="flex flex-col gap-space-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary">photo_library</span>
-                      {t("photos.title")}
-                    </h2>
-                    {sitter._count.photos > 0 && (
-                      <span className="font-label-md text-label-md text-on-surface-variant">
-                        {t("photos.verifiedCount", { count: sitter._count.photos })}
-                      </span>
-                    )}
-                  </div>
-                  <PhotoGallery name={sitter.displayName} photos={photos} totalCount={Math.max(sitter._count.photos, photos.length)} />
-                </div>
-              )}
-
               {/* Trust standards */}
               <div className="bg-surface-container-low p-space-lg rounded-3xl flex flex-col gap-space-md">
                 <h3 className="font-title-md text-title-md text-on-surface flex items-center gap-2">
@@ -456,8 +449,61 @@ export default async function SitterProfilePage({ params }: Props) {
                   ))}
                 </div>
               </div>
+            </div>
 
-              {/* About */}
+            {/* Booking widget */}
+            <section
+              aria-label={t("booking.title", { name: first })}
+              className="w-full min-w-0 md:max-w-2xl md:mx-auto xl:max-w-none xl:mx-0 xl:col-start-9 xl:col-span-4 xl:row-start-1 xl:row-span-2 scroll-mt-24"
+              id="book"
+            >
+              <BookingWidget
+                availability={publicSnapshot(availability ?? { timeZone: sitter.city.timeZone, noticeHours: 12, capacity: 1, hours: [], timeOff: [], bookings: [] })}
+                nowMs={now.getTime()}
+                askHref={`/messages/new?sitter=${sitter.id}`}
+                defaultDate={ymd(tomorrow)}
+                firstName={first}
+                minDate={ymd(now)}
+                pets={
+                  pets?.map((p) => ({
+                    id: p.id,
+                    name: p.name,
+                    breed: p.breed,
+                    ageYears: p.ageYears,
+                    photoUrl: p.photoUrl,
+                    icon: PET_KIND_META[petKindOf(p)].icon,
+                    isDog: petKindOf(p) === "DOG",
+                    blocked: petBlockReason(acceptance, p, undefined, locale, enabledKinds),
+                  })) ?? null
+                }
+                services={services.map((s) => ({
+                  id: s.id,
+                  type: s.type,
+                  priceCents: s.priceCents,
+                  unit: s.unit,
+                  durationMins: s.durationMins,
+                  maxPetsPerBooking: s.maxPetsPerBooking,
+                  additionalPetPriceCents: s.additionalPetPriceCents,
+                  holidayPriceCents: s.holidayPriceCents,
+                  puppyPriceCents: s.puppyPriceCents,
+                }))}
+                provinceCode={sitter.city.provinceCode}
+                slug={sitter.slug}
+                taxLabel={HST_PROVINCES.has(sitter.city.provinceCode) ? t("booking.taxHst") : t("booking.taxSales")}
+                taxRateBps={sitter.city.taxRateBps}
+                fees={fees}
+                readinessHint={readinessHint}
+              />
+            </section>
+
+            {/* Tabbed profile */}
+            <div className="w-full min-w-0 xl:col-span-8 xl:row-start-2">
+              <ProfileTabs
+                label={t("tabs.label")}
+                panels={{
+                  about: (
+                    <>
+                      {/* About */}
               <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-md">
                 <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary">person_heart</span>
@@ -479,8 +525,70 @@ export default async function SitterProfilePage({ params }: Props) {
                   </div>
                 )}
               </div>
-
-              {/* Services & pricing */}
+                      {/* Home & environment */}
+              <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-md">
+                <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary">home_work</span>
+                  {t("home.title")}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                  {home.map((h) => (
+                    <div className="flex items-start gap-space-md p-space-md rounded-2xl bg-surface-container" key={h.title}>
+                      <span className={`material-symbols-outlined ${h.tone} text-2xl`}>{h.icon}</span>
+                      <div className="flex flex-col">
+                        <span className="font-title-md text-title-md text-on-surface">{h.title}</span>
+                        <span className="font-body-sm text-body-sm text-on-surface-variant">{h.note}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-space-sm p-space-md rounded-2xl bg-surface-container-low flex flex-col gap-space-md">
+                  <div className="flex items-center gap-space-md">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+                      <span className="material-symbols-outlined">distance</span>
+                    </div>
+                    <div>
+                      <span className="font-title-md text-title-md text-on-surface block">
+                        {t("home.radius", { km: sitter.serviceRadiusKm.toLocaleString(intlLocale(locale), { maximumFractionDigits: 1 }) })}
+                      </span>
+                      <span className="font-body-sm text-body-sm text-on-surface-variant">
+                        {sitter.serviceAreaNote ?? t("home.areaNote", { hood: sitter.neighbourhood.name })}
+                      </span>
+                    </div>
+                  </div>
+                  <AreaMap label={t("home.mapAlt", { location })} lat={sitter.lat} lng={sitter.lng} />
+                  <p className="-mt-space-xs flex items-start gap-1 font-label-sm text-label-sm text-on-surface-variant" data-testid="approx-area-note">
+                    <span className="material-symbols-outlined text-sm text-primary">lock</span>
+                    {t("home.approxArea", { name: first })}
+                  </p>
+                </div>
+              </div>
+                    </>
+                  ),
+                  gallery: photos.length > 0 ? (
+                    <>
+                      {/* Photo gallery */}
+              {photos.length > 0 && (
+                <div className="flex flex-col gap-space-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+                      <span className="material-symbols-outlined text-primary">photo_library</span>
+                      {t("photos.title")}
+                    </h2>
+                    {sitter._count.photos > 0 && (
+                      <span className="font-label-md text-label-md text-on-surface-variant">
+                        {t("photos.verifiedCount", { count: sitter._count.photos })}
+                      </span>
+                    )}
+                  </div>
+                  <PhotoGallery name={sitter.displayName} photos={photos} totalCount={Math.max(sitter._count.photos, photos.length)} />
+                </div>
+              )}
+                    </>
+                  ) : null,
+                  services: (
+                    <>
+                      {/* Services & pricing */}
               {services.length > 0 && (
                 <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-lg">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -565,16 +673,15 @@ export default async function SitterProfilePage({ params }: Props) {
                   </p>
                 </div>
               )}
-
-              {/* Pets I care for */}
-              {kinds.length > 0 && (
+                      {/* Pets I care for */}
+              {shownKinds.length > 0 && (
                 <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-md" id="pets">
                   <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
                     <span className="material-symbols-outlined text-primary">pets</span>
                     {t("pets.title")}
                   </h2>
-                  <PetKindChips kinds={kinds} />
-                  {kinds.includes("DOG") && dogSizes.length > 0 && (
+                  <PetKindChips kinds={shownKinds} />
+                  {shownKinds.includes("DOG") && dogSizes.length > 0 && (
                     <p className="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1.5">
                       <span className="material-symbols-outlined text-base text-primary">straighten</span>
                       <span>
@@ -589,56 +696,22 @@ export default async function SitterProfilePage({ params }: Props) {
                   )}
                 </div>
               )}
-
-              {/* Availability calendar */}
+                    </>
+                  ),
+                  availability: (
+                    <>
+                      {/* Availability calendar */}
               <AvailabilityCalendar
                 firstName={first}
                 nowMs={now.getTime()}
                 services={services.map((sv) => ({ type: sv.type, durationMins: sv.durationMins }))}
                 snapshot={publicSnapshot(availability ?? { timeZone: sitter.city.timeZone, noticeHours: 12, capacity: 1, hours: [], timeOff: [], bookings: [] })}
               />
-
-              {/* Home & environment */}
-              <div className="bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-md">
-                <h2 className="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">home_work</span>
-                  {t("home.title")}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                  {home.map((h) => (
-                    <div className="flex items-start gap-space-md p-space-md rounded-2xl bg-surface-container" key={h.title}>
-                      <span className={`material-symbols-outlined ${h.tone} text-2xl`}>{h.icon}</span>
-                      <div className="flex flex-col">
-                        <span className="font-title-md text-title-md text-on-surface">{h.title}</span>
-                        <span className="font-body-sm text-body-sm text-on-surface-variant">{h.note}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-space-sm p-space-md rounded-2xl bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
-                  <div className="flex items-center gap-space-md">
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
-                      <span className="material-symbols-outlined">distance</span>
-                    </div>
-                    <div>
-                      <span className="font-title-md text-title-md text-on-surface block">
-                        {t("home.radius", { km: sitter.serviceRadiusKm.toLocaleString(intlLocale(locale), { maximumFractionDigits: 1 }) })}
-                      </span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">
-                        {sitter.serviceAreaNote ?? t("home.areaNote", { hood: sitter.neighbourhood.name })}
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    aria-label={t("home.mapAlt", { location })}
-                    className="w-full sm:w-44 h-16 shrink-0 rounded-xl bg-cover bg-center overflow-hidden shadow-inner"
-                    role="img"
-                    style={{ backgroundImage: "url('/images/img-19.png')" }}
-                  />
-                </div>
-              </div>
-
-              {/* Reviews */}
+                    </>
+                  ),
+                  reviews: (
+                    <>
+                      {/* Reviews */}
               <div className="w-full min-w-0 bg-surface-container-lowest p-space-lg sm:p-space-xl rounded-3xl shadow-sm flex flex-col gap-space-xl" id="reviews">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-sm">
                   <div>
@@ -668,46 +741,10 @@ export default async function SitterProfilePage({ params }: Props) {
                 </div>
                 <ReviewList reviewCount={sitter.reviewCount} reviews={reviews} />
               </div>
-            </div>
-
-            {/* RIGHT COLUMN: booking widget */}
-            <div className="max-lg:order-2 w-full lg:col-span-4 lg:sticky top-24 min-w-0 scroll-mt-24" id="book">
-              <BookingWidget
-                availability={publicSnapshot(availability ?? { timeZone: sitter.city.timeZone, noticeHours: 12, capacity: 1, hours: [], timeOff: [], bookings: [] })}
-                nowMs={now.getTime()}
-                askHref={`/messages/new?sitter=${sitter.id}`}
-                defaultDate={ymd(tomorrow)}
-                firstName={first}
-                minDate={ymd(now)}
-                pets={
-                  pets?.map((p) => ({
-                    id: p.id,
-                    name: p.name,
-                    breed: p.breed,
-                    ageYears: p.ageYears,
-                    photoUrl: p.photoUrl,
-                    icon: PET_KIND_META[petKindOf(p)].icon,
-                    isDog: petKindOf(p) === "DOG",
-                    blocked: petBlockReason(acceptance, p, undefined, locale),
-                  })) ?? null
-                }
-                services={services.map((s) => ({
-                  id: s.id,
-                  type: s.type,
-                  priceCents: s.priceCents,
-                  unit: s.unit,
-                  durationMins: s.durationMins,
-                  maxPetsPerBooking: s.maxPetsPerBooking,
-                  additionalPetPriceCents: s.additionalPetPriceCents,
-                  holidayPriceCents: s.holidayPriceCents,
-                  puppyPriceCents: s.puppyPriceCents,
-                }))}
-                provinceCode={sitter.city.provinceCode}
-                slug={sitter.slug}
-                taxLabel={HST_PROVINCES.has(sitter.city.provinceCode) ? t("booking.taxHst") : t("booking.taxSales")}
-                taxRateBps={sitter.city.taxRateBps}
-                fees={fees}
-                readinessHint={readinessHint}
+                    </>
+                  ),
+                }}
+                tabs={tabs}
               />
             </div>
           </div>

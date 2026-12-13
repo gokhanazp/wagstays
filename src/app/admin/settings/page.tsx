@@ -18,10 +18,8 @@ export default async function SettingsPage() {
       />
       <SettingsForm
         settings={{
-          wagShieldFeeCents: s.wagShieldFeeCents,
-          serviceFeeCents: s.serviceFeeCents,
+          serviceFeeBps: s.serviceFeeBps,
           wagPointsDiscountCents: s.wagPointsDiscountCents,
-          vetCoverageCents: s.vetCoverageCents,
           pointsEarnRateBps: s.pointsEarnRateBps,
           referralRewardCents: s.referralRewardCents,
           supportEmail: s.supportEmail,

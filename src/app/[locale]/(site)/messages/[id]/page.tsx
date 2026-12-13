@@ -10,6 +10,7 @@ import { getThread, ownerDisplayName, upcomingBookingsBetween } from "@/lib/conv
 import { formatRating } from "@/lib/format";
 import { Avatar } from "../_components/Avatar";
 import { ThreadView } from "../_components/ThreadView";
+import { publicFirstName, publicName } from "@/lib/public-profile";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -43,10 +44,10 @@ export default async function ThreadPage({ params }: Props) {
     <div className="flex items-center gap-space-md px-space-md md:px-space-lg py-space-md border-b border-[#EFE7DE]">
       {back}
       <Link className="flex-1 min-w-0 flex items-center gap-space-md group" href={`/sitters/${thread.sitter.slug}`}>
-        <Avatar alt={thread.sitter.displayName} initial={thread.sitter.displayName.charAt(0)} size="md" src={thread.sitter.avatarUrl} />
+        <Avatar alt={publicName(thread.sitter.displayName)} initial={thread.sitter.displayName.charAt(0)} size="md" src={thread.sitter.avatarUrl} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1">
-            <span className="truncate font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">{thread.sitter.displayName}</span>
+            <span className="truncate font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">{publicName(thread.sitter.displayName)}</span>
             {thread.sitter.idVerified && (
               <span className="material-symbols-outlined text-primary text-lg" title={t("verified")}>
                 verified
@@ -132,7 +133,7 @@ export default async function ThreadPage({ params }: Props) {
       <ThreadView
         conversationId={thread.id}
         messages={thread.messages.map((m) => ({ id: m.id, body: m.body, mine: m.senderId === user.id, createdAt: m.createdAt.toISOString() }))}
-        otherFirstName={isOwner ? thread.sitter.displayName.split(" ")[0] : thread.owner.firstName}
+        otherFirstName={isOwner ? publicFirstName(thread.sitter.displayName) : thread.owner.firstName}
         tz={tz}
       />
     </>

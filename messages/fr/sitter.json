@@ -114,7 +114,8 @@
       "decline": "Refuser la demande",
       "complete": "Oui, marquer comme terminée",
       "cancel": "Annuler la réservation"
-    }
+    },
+    "acceptInfo": "{name} aura ensuite 24 heures pour payer. Son adresse et ses contacts vous seront communiqués après le paiement."
   },
   "seriesActions": {
     "acceptAll": "Accepter les {count} demandes hebdomadaires",
@@ -202,7 +203,6 @@
     "repeatsWeekly": "Chaque semaine",
     "gpsOn": "Le propriétaire demande des nouvelles par message",
     "youEarn": "Vos revenus",
-    "message": "Écrire à {name}",
     "reportProblem": "Signaler un problème",
     "series": "Série hebdomadaire · {count} semaines",
     "seriesWeek": "Semaine {n} · {date}",
@@ -233,9 +233,11 @@
     "emergencyPhone": "Téléphone d'urgence",
     "vetClinic": "Clinique vétérinaire",
     "vetPhone": "Téléphone du vétérinaire",
-    "contactsPending": "Pour protéger la vie privée du propriétaire, les contacts d'urgence et du vétérinaire sont communiqués une fois la demande acceptée.",
     "contactsHidden": "Les contacts d'urgence et du vétérinaire ne sont communiqués que pour les réservations confirmées.",
-    "reviewFrom": "Avis laissé par {name}"
+    "reviewFrom": "Avis laissé par {name}",
+    "awaitingPayment": "Acceptée — {name} doit payer d'ici le {time}",
+    "sharedAfterPayment": "Communiquée après le paiement",
+    "contactsAfterPayment": "Contact d'urgence et vétérinaire : communiqués une fois que {name} aura payé."
   },
   "profile": {
     "description": "C'est ce que voient les propriétaires quand ils vous trouvent. Un profil chaleureux et détaillé attire plus de demandes.",
@@ -328,7 +330,8 @@
     "taxLabel": {
       "hst": "TVH {pct} %",
       "tax": "taxes {pct} %"
-    }
+    },
+    "feesIncl": "incl. frais de service de {pct} et {tax}"
   },
   "serviceForm": {
     "offered": "Offert — les propriétaires peuvent le réserver",
@@ -359,7 +362,7 @@
     "youEarn": "Vos revenus",
     "perUnit": "par {unit}",
     "ownerPays": "Le propriétaire paie",
-    "feesIncl": "incl. WagShield {wagShield}, frais de service {serviceFee} et {tax}",
+    "feesIncl": "incl. frais de service {serviceFee} et {tax}",
     "dog": {
       "multiTitle": "J'accepte plus d'un chien",
       "multiOn": "Les propriétaires peuvent réserver plusieurs chiens à la fois.",
@@ -392,14 +395,53 @@
     }
   },
   "availability": {
-    "description": "Indiquez quand les propriétaires peuvent vous réserver. Les heures sont à l'heure de {city}; les réservations en dehors de vos heures, pendant vos congés ou au-delà de votre capacité sont bloquées automatiquement.",
-    "weeklyHours": "Heures hebdomadaires",
+    "description": "Indiquez les jours où les propriétaires peuvent vous réserver. Les heures sont à l'heure de {city}; les jours d'absence ou complets sont bloqués automatiquement.",
+    "weeklyHours": "Heures habituelles (facultatif)",
     "timeOff": "Congés",
     "bookingRules": "Règles de réservation",
-    "calendarPreview": "Aperçu du calendrier"
+    "calendar": "Votre calendrier",
+    "weeklyHoursHint": "Seulement si vous voulez des heures précises pour chaque jour de la semaine."
+  },
+  "availabilityCalendar": {
+    "intro": "Touchez les jours où vous pouvez accepter des réservations. Les heures sont facultatives.",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "scopeTwo": "{a} – {b}",
+    "quickActions": "Actions rapides pour les mois affichés",
+    "quick": {
+      "allAvailable": "Tout disponible",
+      "weekdays": "Jours de semaine",
+      "weekends": "Fins de semaine",
+      "clear": "{count, plural, one {Vider le mois} other {Vider les mois}}"
+    },
+    "state": {
+      "past": "passé",
+      "away": "absent (congé)",
+      "available": "disponible",
+      "unavailable": "non disponible"
+    },
+    "bookedCount": "{count, plural, one {# réservation} other {# réservations}}",
+    "unsavedDay": "pas encore enregistré",
+    "legend": {
+      "available": "Disponible",
+      "unavailable": "Non disponible",
+      "booked": "Avec réservations",
+      "away": "Absent (congé)",
+      "unsaved": "Pas encore enregistré"
+    },
+    "hoursNoteSome": "Les jours disponibles utilisent vos heures habituelles ci-dessous, ou {hours} les jours de semaine sans heures.",
+    "hoursNoteNone": "Les propriétaires peuvent réserver promenades, visites et arrivées entre {hours} vos jours disponibles. D'autres heures? Indiquez vos heures habituelles ci-dessous.",
+    "noteAway": "Vous êtes absent le {day}. Supprimez ce congé ci-dessous pour le modifier.",
+    "noteBooked": "Le {day} a une réservation et ne peut donc pas être fermé. Annulez ou déplacez d'abord la réservation.",
+    "noteKept": "{count, plural, one {# jour avec réservation reste disponible.} other {# jours avec réservations restent disponibles.}}",
+    "save": "Enregistrer le calendrier",
+    "discard": "Annuler les changements",
+    "unsaved": "{count, plural, one {# changement non enregistré} other {# changements non enregistrés}}",
+    "saved": "Enregistré",
+    "openCount": "{count, plural, =0 {Aucun jour disponible affiché} one {# jour disponible affiché} other {# jours disponibles affichés}}"
   },
   "weeklyHours": {
-    "intro": "Les promenades et les visites doivent se situer dans ces heures. Pour la pension et la garderie, les jours d'arrivée et de départ doivent être des jours ouverts.",
+    "intro": "Les jours de la semaine qui ont des heures ici sont disponibles par défaut dans votre calendrier. Les promenades, les visites et les arrivées doivent se situer dans ces heures. Les jours disponibles sans heures utilisent 8 h – 20 h.",
     "midnight": "{time} (minuit)",
     "endAfterStart": "La fin doit être après le début.",
     "overlap": "Les plages horaires se chevauchent.",
@@ -411,7 +453,7 @@
     "removeRange": "Retirer la plage {n} du {day}",
     "addHours": "Ajouter des heures",
     "copyAll": "Copier à tous les jours",
-    "save": "Enregistrer les heures",
+    "save": "Enregistrer les heures habituelles",
     "unsaved": "Modifications non enregistrées"
   },
   "bookingRules": {
@@ -438,19 +480,6 @@
     "upcoming": "Congés à venir",
     "none": "Aucun — vous êtes réservable tous vos jours ouverts.",
     "days": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "calendar": {
-    "open": "Ouvert",
-    "booked": "Avec réservations",
-    "full": "Complet",
-    "timeoff": "Congé",
-    "closed": "Fermé",
-    "outside": "En dehors de la période d'aperçu.",
-    "timeoffDay": "Congé — aucune réservation.",
-    "closedDay": "Fermé — aucune heure définie pour ce jour.",
-    "openDay": "Ouvert {ranges}",
-    "visits": " · {count, plural, one {# promenade / visite réservée} other {# promenades / visites réservées}}",
-    "stays": " · {count, plural, one {# animal en pension / garderie} other {# animaux en pension / garderie}}"
   },
   "reviews": {
     "seeOnProfile": "Les voir sur votre profil",
@@ -485,7 +514,7 @@
     "bookingNotFound": "Réservation introuvable.",
     "cantChange": "Cette réservation ne peut plus être modifiée de cette façon — actualisez la page pour voir son statut actuel.",
     "notStarted": "Vous pourrez marquer une réservation comme terminée une fois qu'elle aura commencé.",
-    "accepted": "Demande acceptée — le propriétaire a été avisé.",
+    "accepted": "Demande acceptée — le propriétaire a 24 heures pour payer.",
     "declined": "Demande refusée.",
     "completed": "Marquée comme terminée. Beau travail!",
     "cancelled": "Réservation annulée.",
@@ -542,7 +571,8 @@
     "checkAddons": "Veuillez vérifier les tarifs supplémentaires.",
     "dogWalkingNeedsDogs": "La promenade de chiens exige les chiens dans « Animaux que je garde » — ajoutez d'abord les chiens à votre profil.",
     "serviceSaved": "Service enregistré.",
-    "serviceHidden": "Enregistré — ce service est masqué aux propriétaires."
+    "serviceHidden": "Enregistré — ce service est masqué aux propriétaires.",
+    "startedAlready": "Cette réservation a déjà commencé; elle ne peut plus être acceptée."
   },
   "availabilityActions": {
     "halfHour": "Les heures doivent tomber à l'heure ou à la demi-heure.",
@@ -551,8 +581,8 @@
     "maxPerDay": "{day}: au plus {max} plages horaires par jour.",
     "overlap": "{day}: {a} chevauche {b}.",
     "unreadable": "Impossible de lire vos heures — veuillez réessayer.",
-    "hoursSaved": "Heures hebdomadaires enregistrées.",
-    "closedEveryDay": "Enregistré — vous êtes fermé tous les jours, les propriétaires ne peuvent donc pas vous réserver tant que vous n'ajoutez pas d'heures.",
+    "hoursSaved": "Heures habituelles enregistrées.",
+    "closedEveryDay": "Heures habituelles effacées — les jours que vous marquez disponibles dans votre calendrier utilisent 8 h – 20 h.",
     "capacityNumber": "Choisissez combien d'animaux vous pouvez accueillir.",
     "capacityMin": "Vous devez avoir de la place pour au moins un animal.",
     "capacityMax": "Au plus {max} animaux à la fois.",
@@ -572,7 +602,14 @@
     "added": "Congé ajouté — les propriétaires ne peuvent pas vous réserver ces jours-là.",
     "unknown": "Congé inconnu.",
     "alreadyRemoved": "Ce congé a déjà été supprimé.",
-    "removed": "Congé supprimé."
+    "removed": "Congé supprimé.",
+    "calendarUnreadable": "Impossible de lire les changements de votre calendrier — veuillez réessayer.",
+    "calendarBadDate": "Une des dates n'est pas valide.",
+    "calendarOutOfRange": "Vous pouvez modifier les jours d'aujourd'hui jusqu'à 6 mois à l'avance seulement.",
+    "calendarNothing": "Il n'y a aucun changement à enregistrer.",
+    "calendarTooMany": "Trop de changements à la fois — enregistrez quelques mois à la fois.",
+    "calendarBooked": "{count, plural, one {Le {days} a une réservation et ne peut donc pas être fermé.} other {# jours ont des réservations ({days}) et ne peuvent donc pas être fermés.}} Annulez ou déplacez d'abord la réservation.",
+    "calendarSaved": "Calendrier enregistré."
   },
   "lib": {
     "ownerTags": {
@@ -585,9 +622,8 @@
     },
     "tagIcons": {
       "yard": "Cour",
-      "gps": "GPS",
+      "messages": "Messages",
       "photos": "Photos",
-      "video": "Vidéo",
       "medical": "Médical",
       "smokeFree": "Sans fumée",
       "children": "Enfants",
@@ -619,6 +655,7 @@
   "actor": {
     "OWNER": "le propriétaire",
     "SITTER": "le gardien",
-    "ADMIN": "l'administrateur"
+    "ADMIN": "l'administrateur",
+    "SYSTEM": "WagStays"
   }
 }

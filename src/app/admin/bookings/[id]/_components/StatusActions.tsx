@@ -5,10 +5,11 @@ import { adminTransitionBooking } from "@/app/actions/admin-bookings";
 import { BTN, Field, TEXTAREA } from "@/components/ui";
 import { FormNotice } from "../../_components/FormNotice";
 
-type To = "CONFIRMED" | "DECLINED" | "COMPLETED" | "CANCELLED";
+type To = "ACCEPTED" | "CONFIRMED" | "DECLINED" | "COMPLETED" | "CANCELLED";
 
 const META: Record<To, { label: string; icon: string; btn: string; needsReason: boolean; reasonLabel: string; confirm: string }> = {
-  CONFIRMED: { label: "Confirm booking", icon: "check_circle", btn: BTN.sage, needsReason: false, reasonLabel: "", confirm: "Confirm this booking on the sitter's behalf?" },
+  ACCEPTED: { label: "Accept request", icon: "thumb_up", btn: BTN.sage, needsReason: false, reasonLabel: "", confirm: "Accept this request on the sitter's behalf? The owner then has 24 hours to pay." },
+  CONFIRMED: { label: "Mark as paid", icon: "check_circle", btn: BTN.sage, needsReason: false, reasonLabel: "", confirm: "Confirm this booking without an online payment (paid another way)?" },
   COMPLETED: { label: "Mark completed", icon: "task_alt", btn: BTN.secondary, needsReason: false, reasonLabel: "", confirm: "Mark this booking as completed?" },
   DECLINED: { label: "Decline", icon: "block", btn: BTN.ghost, needsReason: true, reasonLabel: "Reason for declining (optional)", confirm: "" },
   CANCELLED: { label: "Cancel booking", icon: "cancel", btn: BTN.danger, needsReason: true, reasonLabel: "Reason for cancelling", confirm: "" },

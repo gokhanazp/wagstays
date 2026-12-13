@@ -20,7 +20,13 @@ export type AvailabilitySnapshot = {
   noticeHours: number;
   /** pets that can board / attend day care at the same time */
   capacity: number;
+  /** optional usual hours per weekday; an open day without hours uses DEFAULT_DAY_HOURS */
   hours: WeeklyRange[];
+  /**
+   * Calendar overrides by local date: true = open, false = closed. A date without an override is
+   * open when its weekday has usual hours. Missing (older callers) = no overrides.
+   */
+  overrides?: Record<string, boolean>;
   timeOff: TimeOffRange[];
   /** the sitter's PENDING / CONFIRMED bookings overlapping the loaded window */
   bookings: BusyBooking[];
@@ -32,7 +38,9 @@ export const MAX_WEEKS = 12;
 export const DEFAULT_WEEKS = 4;
 export const MAX_STAY_DAYS = 30;
 /** Limits enforced by the sitter availability editor (src/app/actions/availability.ts). */
-export const AVAILABILITY_LIMITS = { maxRangesPerDay: 4, maxCapacity: 10, maxNoticeHours: 168, maxTimeOffDays: 365 } as const;
+export const AVAILABILITY_LIMITS = { maxRangesPerDay: 4, maxCapacity: 10, maxNoticeHours: 168, maxTimeOffDays: 365, maxOverrideDays: 183 } as const;
+/** Hours used for time slots on an open day whose weekday has no usual hours (08:00–20:00). */
+export const DEFAULT_DAY_HOURS = { start: 8 * 60, end: 20 * 60 } as const;
 export const WEEKDAY_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 /** WEEKDAY_LABELS[i] in the UI language ("Monday" / fr "lundi" — French weekday names are lower case). */
 export function weekdayLabel(weekday: number, locale = "en") {
@@ -197,14 +205,37 @@ export function isTimeOff(snap: AvailabilitySnapshot, iso: string) {
   return snap.timeOff.some((t) => t.startDate <= iso && iso <= t.endDate);
 }
 
-/** Opening ranges for a local date (empty on closed weekdays and time off), sorted. */
-export function rangesOn(snap: AvailabilitySnapshot, iso: string) {
-  if (isTimeOff(snap, iso)) return [];
-  const wd = weekdayOf(iso);
+/** The weekday's usual hours, sorted (empty when the sitter set none for that weekday). */
+export function weeklyRanges(snap: Pick<AvailabilitySnapshot, "hours">, weekday: number) {
   return snap.hours
-    .filter((h) => h.weekday === wd && h.endMinute > h.startMinute)
+    .filter((h) => h.weekday === weekday && h.endMinute > h.startMinute)
     .map((h) => ({ start: h.startMinute, end: h.endMinute }))
     .sort((a, b) => a.start - b.start);
+}
+
+/**
+ * Opening ranges for a local date, sorted. Empty on time off and on closed days. A day is open when
+ * it has an `open` override, or no override and usual hours for its weekday; an open day without
+ * usual hours gets DEFAULT_DAY_HOURS.
+ */
+export function rangesOn(snap: AvailabilitySnapshot, iso: string) {
+  if (isTimeOff(snap, iso)) return [];
+  const override = snap.overrides?.[iso];
+  if (override === false) return [];
+  const weekly = weeklyRanges(snap, weekdayOf(iso));
+  if (weekly.length) return weekly;
+  return override ? [{ start: DEFAULT_DAY_HOURS.start, end: DEFAULT_DAY_HOURS.end }] : [];
+}
+
+/** Local dates touched by each active booking (visit day; stay from drop-off to pick-up), with counts. */
+export function bookedDates(snap: AvailabilitySnapshot) {
+  const out = new Map<string, number>();
+  for (const b of snap.bookings) {
+    const s = zonedParts(b.startAt, snap.timeZone).iso;
+    const e = zonedParts(b.endAt, snap.timeZone).iso;
+    for (const d of eachDate(s, e < s ? s : e)) out.set(d, (out.get(d) ?? 0) + 1);
+  }
+  return out;
 }
 
 export const isOpenDay = (snap: AvailabilitySnapshot, iso: string) => rangesOn(snap, iso).length > 0;
@@ -292,7 +323,7 @@ export type BookingCheck =
 const closedMsg = (iso: string, snap: AvailabilitySnapshot, locale: string) =>
   isTimeOff(snap, iso)
     ? bookingT(locale)("availability.away", { day: formatDayLong(iso, locale) })
-    : bookingT(locale)("availability.closed", { weekday: weekdayLabel(weekdayOf(iso), locale) });
+    : bookingT(locale)("availability.closedDay", { day: formatDayLong(iso, locale) });
 
 /**
  * The single availability rule set. Visits: the whole slot inside opening hours, not on time off,

@@ -3,13 +3,17 @@
 import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { changePoints } from "@/lib/wagpoints";
+import { lapseUnpaidBookings, transitionBooking } from "@/lib/booking-lifecycle";
+import { openRequestConversation, requestLabel } from "@/lib/booking-chat";
 import { emit } from "@/lib/events";
 import { revalidatePath } from "@/i18n/revalidate";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { priceBooking } from "@/lib/pricing";
-import { petBlockReason } from "@/lib/pets";
+import { priceBooking, withDiscount } from "@/lib/pricing";
+import { petBlockReason, petNames } from "@/lib/pets";
+import { getEnabledPetKinds } from "@/lib/pet-kinds-enabled";
+import { publicFirstName } from "@/lib/public-profile";
 import { MAX_PETS_LIMIT, quoteBooking } from "@/lib/quote";
 import { petCountNote } from "@/app/[locale]/(site)/book/[slug]/_lib";
 import { holidaysForDates } from "@/lib/holidays";
@@ -24,6 +28,7 @@ import {
   addDays,
   canRecur,
   checkSeries,
+  formatDay,
   formatDayLong,
   isIsoDay,
   isStayService,
@@ -82,11 +87,7 @@ const bookingSchema = (t: T) => z.object({
   emergencyPhone: optText(40),
   vetClinic: optText(120),
   vetPhone: optText(120),
-  applyWagPoints: checkbox,
-  cardholderName: z.string().trim().min(2, t("cardholder")).max(80),
-  // Local dev: the full card number / CVC never leave the browser — only brand + last 4.
-  cardBrand: z.enum(["Visa", "Mastercard", "Amex"], t("cardBrand")),
-  cardLast4: z.string().regex(/^\d{4}$/, t("cardNumber")),
+  // Request-first: no payment here. The pet parent pays (and can use WagPoints) once the sitter accepts.
 });
 
 class BookingConflict extends Error {
@@ -156,10 +157,12 @@ export async function createBooking(slug: string, _: BookingState, formData: For
   const chosen = pets as (typeof ownPets)[number][];
 
   // The sitter must care for each kind of pet (and, for dogs, its size); dog walking is for dogs only.
-  const firstName = sitter.displayName.includes("&") ? sitter.displayName : sitter.displayName.split(" ")[0];
-  const acceptance = { ...sitter, firstName, kinds: sitter.species.map((s) => s.kind) };
+  // Pet kinds that aren't open on the platform yet (launch: dogs only) can't be booked, even if the sitter takes them.
+  const enabledKinds = await getEnabledPetKinds();
+  const firstName = publicFirstName(sitter.displayName);
+  const acceptance = { ...sitter, firstName, kinds: sitter.species.map((s) => s.kind).filter((k) => (enabledKinds as string[]).includes(k)) };
   for (const p of chosen) {
-    const blocked = petBlockReason(acceptance, p, service.type, locale);
+    const blocked = petBlockReason(acceptance, p, service.type, locale, enabledKinds);
     if (blocked) return { error: t("petBlocked", { name: p.name, reason: blocked }), fieldErrors: { petIds: [blocked] } };
   }
   // More than one pet only when the sitter has an additional-pet rate, up to the service's limit.
@@ -185,6 +188,8 @@ export async function createBooking(slug: string, _: BookingState, formData: For
 
   const fees = await getFees();
   const seriesId = weeks > 1 ? randomUUID() : null;
+  // Accepted requests that were never paid stop holding the calendar.
+  await lapseUnpaidBookings({ sitterId: sitter.id });
 
   let bookingIds: string[];
   try {
@@ -200,11 +205,9 @@ export async function createBooking(slug: string, _: BookingState, formData: For
           throw new BookingConflict(m.error, m.conflicts);
         }
 
-        // Never trust client totals: recompute from DB prices and the user's real WagPoints balance.
-        // The WagPoints discount applies once, to the first occurrence.
-        const owner = await tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { wagPointsCents: true } });
+        // Never trust client totals: recompute from DB prices. WagPoints are applied at payment, not here.
         const ids: string[] = [];
-        for (const [i, r] of rows.entries()) {
+        for (const r of rows) {
           if (!r.check.ok) continue;
           // Base rate + extra pets + holiday rate + puppy surcharge, per occurrence (holidays differ by week).
           const quote = quoteBooking({
@@ -217,8 +220,6 @@ export async function createBooking(slug: string, _: BookingState, formData: For
             subtotalCents: quote.subtotalCents,
             taxRateBps: sitter.city.taxRateBps,
             fees,
-            applyWagPoints: i === 0 && d.applyWagPoints && owner.wagPointsCents > 0,
-            wagPointsBalanceCents: owner.wagPointsCents,
           });
           const booking = await tx.booking.create({
             data: {
@@ -248,15 +249,9 @@ export async function createBooking(slug: string, _: BookingState, formData: For
               ...price,
               extrasCents: quote.extrasCents,
               priceLines: quote.lines,
-              cardBrand: d.cardBrand,
-              cardLast4: d.cardLast4,
             },
             select: { id: true },
           });
-          if (price.discountCents > 0) {
-            const ok = await changePoints(tx, { userId: user.id, amountCents: -price.discountCents, reason: "BOOKING_SPEND", bookingId: booking.id });
-            if (!ok) throw new Error("WAGPOINTS");
-          }
           ids.push(booking.id);
         }
         return ids;
@@ -265,16 +260,111 @@ export async function createBooking(slug: string, _: BookingState, formData: For
     );
   } catch (e) {
     if (e instanceof BookingConflict) return { error: e.message, conflicts: e.conflicts };
-    if (e instanceof Error && e.message === "WAGPOINTS") {
-      return { error: t("wagPointsChanged") };
-    }
     throw e;
   }
 
+  // The request opens (or continues) the owner ↔ sitter conversation, starting with a line that names it.
+  await openRequestConversation({
+    ownerId: user.id,
+    sitterId: sitter.id,
+    text: requestLabel({
+      locale,
+      service: service.type,
+      dateLabel: stay ? `${formatDay(d.date, locale)} → ${formatDay(d.endDate!, locale)}` : formatDay(d.date, locale),
+      weeks,
+      pets: petNames(chosen.map((p) => p.name), locale),
+      meet: d.meet,
+    }),
+  });
+
   // One "new request" event per request (the first occurrence stands for a weekly series).
   emit({ type: "booking.created", bookingId: bookingIds[0] });
+  revalidatePath("/messages", "layout");
   revalidatePath(`/sitters/${slug}`);
   revalidatePath("/sitter", "layout");
   revalidatePath("/account/bookings");
   redirect(await localizedPath(`/book/${slug}/confirmed?id=${bookingIds[0]}`));
+}
+
+/* ───────────────────────────── Payment (request-first) ───────────────────────────── */
+
+export type PayState = { error?: string; fieldErrors?: Record<string, string[] | undefined> } | undefined;
+
+const paySchema = (t: T) =>
+  z.object({
+    applyWagPoints: checkbox,
+    cardholderName: z.string().trim().min(2, t("cardholder")).max(80),
+    // Mock payment (Stripe comes later): the full card number / CVC never leave the browser — only brand + last 4.
+    cardBrand: z.enum(["Visa", "Mastercard", "Amex"], t("cardBrand")),
+    cardLast4: z.string().regex(/^\d{4}$/, t("cardNumber")),
+  });
+
+/**
+ * Pet parent pays for an ACCEPTED request (a weekly series is paid in one go: every accepted occurrence).
+ * WagPoints come off the first occurrence. Each occurrence moves to CONFIRMED with `paidAt`.
+ */
+export async function payForBooking(bookingId: string, _: PayState, formData: FormData): Promise<PayState> {
+  const t = await getTranslations("booking.actions");
+  const user = await getCurrentUser();
+  if (!user) redirect(await localizedPath(`/login?next=${encodeURIComponent(`/account/bookings/${bookingId}/pay`)}`));
+  if (user.suspended) return { error: t("suspended") };
+  const parsed = paySchema(t).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    return { error: Object.values(fieldErrors).flat()[0] ?? t("checkForm"), fieldErrors };
+  }
+  const d = parsed.data;
+  if (typeof bookingId !== "string" || bookingId.length > 64) return { error: t("notFound") };
+
+  await lapseUnpaidBookings({ id: bookingId, ownerId: user.id });
+  const booking = await db.booking.findFirst({
+    where: { id: bookingId, ownerId: user.id },
+    select: { id: true, status: true, seriesId: true, sitter: { select: { slug: true, city: { select: { taxRateBps: true } } } } },
+  });
+  if (!booking) return { error: t("notFound") };
+  if (booking.status !== "ACCEPTED") return { error: t(booking.status === "CONFIRMED" ? "alreadyPaid" : "notPayable") };
+  if (booking.seriesId) await lapseUnpaidBookings({ seriesId: booking.seriesId, ownerId: user.id });
+
+  const items = await db.booking.findMany({
+    where: booking.seriesId ? { seriesId: booking.seriesId, ownerId: user.id, status: "ACCEPTED" } : { id: booking.id, status: "ACCEPTED" },
+    orderBy: { startAt: "asc" },
+    select: { id: true, subtotalCents: true, protectionFeeCents: true, serviceFeeCents: true },
+  });
+  if (!items.length) return { error: t("notPayable") };
+
+  const [fees, owner] = await Promise.all([getFees(), db.user.findUniqueOrThrow({ where: { id: user.id }, select: { wagPointsCents: true } })]);
+  const discount = d.applyWagPoints ? Math.min(fees.wagPointsDiscountCents, owner.wagPointsCents) : 0;
+  const card = { cardBrand: d.cardBrand, cardLast4: d.cardLast4 };
+
+  let paid = 0;
+  for (const [i, it] of items.entries()) {
+    const priced = withDiscount(it, i === 0 ? discount : 0, booking.sitter.city.taxRateBps);
+    try {
+      const res = await transitionBooking({
+        bookingId: it.id,
+        to: "CONFIRMED",
+        actor: "OWNER",
+        data: { ...card, discountCents: priced.discountCents, taxCents: priced.taxCents, totalCents: priced.totalCents },
+        inTx:
+          i === 0 && priced.discountCents > 0
+            ? async (tx) => {
+                const ok = await changePoints(tx, { userId: user.id, amountCents: -priced.discountCents, reason: "BOOKING_SPEND", bookingId: it.id });
+                if (!ok) throw new Error("WAGPOINTS");
+              }
+            : undefined,
+      });
+      if ("ok" in res) paid++;
+      else if (i === 0) return { error: res.error };
+    } catch (e) {
+      if (e instanceof Error && e.message === "WAGPOINTS") return { error: t("wagPointsChanged") };
+      if (i === 0) throw e;
+    }
+  }
+  if (!paid) return { error: t("notPayable") };
+
+  revalidatePath("/account", "layout");
+  revalidatePath("/sitter", "layout");
+  revalidatePath(`/sitters/${booking.sitter.slug}`);
+  revalidatePath("/admin/bookings");
+  redirect(await localizedPath(`/account/bookings/${booking.id}?notice=paid`));
 }
