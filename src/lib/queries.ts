@@ -289,7 +289,6 @@ export async function searchSitters(f: SearchFilters, locale = "en") {
   const serviceCounts = Object.fromEntries(
     (["DOG_WALKING", "BOARDING", "DAY_CARE", "DROP_IN"] as const).map((t) => [t, all.filter((s) => s.services.some((x) => x.type === t && fits(x))).length]),
   ) as Record<ServiceType, number>;
-  const medicalCount = all.filter((s) => s.vetKnowledge).length;
   const kindCounts = Object.fromEntries(
     PET_KINDS.map((k) => [k, enabledKinds.includes(k) ? all.filter((s) => s.species.some((x) => x.kind === k)).length : 0]),
   ) as Record<PetKind, number>;
@@ -386,7 +385,6 @@ export async function searchSitters(f: SearchFilters, locale = "en") {
     /** every match, for map pins */
     allMatches: results.map(publicSitter).map((s) => ({ id: s.id, slug: s.slug, displayName: s.displayName, lat: s.lat, lng: s.lng, priceCents: s.price!.priceCents, unit: s.price!.unit, rating: s.rating, avatarUrl: s.mapPhotoUrl ?? s.avatarUrl, locationNote: s.locationNote, distanceKm: s.distanceKm, kinds: s.species.map((x) => x.kind).filter((k) => enabledKinds.includes(k as PetKind)), petNote: petLimitBadge(s.price!, locale) })),
     serviceCounts,
-    medicalCount,
     kindCounts,
     /** pet kinds open on the platform (search filters offer only these) */
     enabledKinds,

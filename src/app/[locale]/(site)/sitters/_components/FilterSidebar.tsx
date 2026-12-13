@@ -35,7 +35,6 @@ export function FilterSidebar({
   extras,
   priceRange,
   serviceCounts,
-  medicalCount,
   kindCounts,
   enabledKinds,
   total,
@@ -44,7 +43,6 @@ export function FilterSidebar({
   extras: SearchExtras;
   priceRange: { min: number; max: number };
   serviceCounts: Record<ServiceType, number>;
-  medicalCount: number;
   kindCounts: Record<PetKind, number>;
   /** pet kinds open on the platform; the pet-type filter is hidden when only one is open */
   enabledKinds: readonly PetKind[];
@@ -169,11 +167,6 @@ export function FilterSidebar({
             <span className="font-label-sm text-label-sm text-outline">{serviceCounts[st] ?? 0}</span>
           </label>
         ))}
-        <label className={rowClass}>
-          <input checked={filters.vet} className={checkClass} onChange={() => update({ vet: !filters.vet })} type="checkbox" />
-          <span className="font-body-md text-body-md text-on-surface flex-1">{t("filters.medical")}</span>
-          <span className="font-label-sm text-label-sm text-outline">{medicalCount}</span>
-        </label>
       </div>
     </div>
 
